@@ -19,7 +19,7 @@ services:
       start_period: 10s
 
   redis:
-    image: redis:7-alpine
+    image: redis:8-alpine
     container_name: amae_redis
     restart: unless-stopped
     ports:
@@ -54,7 +54,7 @@ services:
         condition: service_healthy
 
   tailwind:
-    image: node:24-slim
+    image: node:26-slim
     container_name: amae_tailwind
     user: "node"
     working_dir: /app
