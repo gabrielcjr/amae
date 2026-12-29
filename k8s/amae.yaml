@@ -129,7 +129,7 @@ spec:
     spec:
       containers:
         - name: web
-          image: gacarneirojrx/amae:652524a49b5508f00ddc86588c596f10e57850ef
+          image: gacarneirojrx/amae:17c0cac9e7c8bba636e1015cbb2db5b20d8a594c
           imagePullPolicy: Always
           envFrom:
             - secretRef:
