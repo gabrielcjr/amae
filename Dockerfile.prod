@@ -46,8 +46,8 @@ COPY . /app/
 # Copy the compiled Tailwind CSS from stage 1
 COPY --from=css-builder /app/static/css/output.css /app/static/css/output.css
 
-# Collect static files for WhiteNoise
-RUN mkdir -p /app/media && python manage.py collectstatic --noinput
+# Collect static files for WhiteNoise (exclude Tailwind source input.css)
+RUN mkdir -p /app/media && python manage.py collectstatic --noinput --ignore input.css
 
 RUN addgroup --system --gid 1000 appgroup \
     && adduser --system --uid 1000 --gid 1000 appuser \

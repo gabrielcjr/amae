@@ -37,14 +37,14 @@ pip-install:
 	pip install -r requirements.txt
 
 collectstatic:
-	python manage.py collectstatic
+	python manage.py collectstatic --ignore input.css
 
 watch-assets:
 	npm run dev:css
 
 reload-assets:
 	npm run build:css
-	python manage.py collectstatic --noinput
+	python manage.py collectstatic --noinput --ignore input.css
 
 run-check-flake8:
 	flake8 . --config .flake8 --count --show-source --statistics
