@@ -222,3 +222,17 @@ def test_robots_sitemap_and_csp_headers(client, mission_field, missionary):
     assert f"/missionaries/{missionary.pk}/" in xml
     assert f"/mission-fields/{mission_field.pk}/" in xml
     assert "Hidden Missionary" not in xml
+
+
+def test_base_template_static_assets_exist():
+    from django.contrib.staticfiles import finders
+
+    for asset in (
+        "favicon.ico",
+        "favicon.png",
+        "apple-touch-icon.png",
+        "css/output.css",
+        "images/amae-logo.png",
+        "django_htmx/htmx-2.min.js",
+    ):
+        assert finders.find(asset) is not None, f"Missing static asset: {asset}"
