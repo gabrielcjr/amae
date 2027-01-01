@@ -1,0 +1,36 @@
+{% extends "base.html" %}
+{% load i18n %}
+
+{% block title %}{% trans "Delete Account" %} - AMAE{% endblock %}
+
+{% block content %}
+<div class="max-w-md mx-auto py-8">
+    <div class="card-devotional p-8">
+        <h1 class="text-h2 font-display font-semibold text-ink mb-2">{% trans "Delete Account" %}</h1>
+        <p class="text-sm text-ink-3 mb-6">
+            {% trans "This action permanently removes your login account and hides/anonymizes your personal contact details. Financial records required for accounting are retained without personal contact details." %}
+        </p>
+
+        {% if messages %}
+        <div class="space-y-2 mb-4">
+            {% for message in messages %}
+            <div class="alert {% if message.tags == 'error' %}alert-error{% else %}alert-info{% endif %}">{{ message }}</div>
+            {% endfor %}
+        </div>
+        {% endif %}
+
+        <form method="post" onsubmit="return confirm('{% trans 'Are you sure you want to permanently delete your account?' %}');">
+            {% csrf_token %}
+            <div class="mb-6">
+                <label for="id_password" class="label">{% trans "Confirm your password" %}</label>
+                <input type="password" name="password" id="id_password" required autofocus class="input-devotional">
+            </div>
+
+            <div class="flex gap-3">
+                <button type="submit" class="btn-outline flex-1">{% trans "Delete my account" %}</button>
+                <a href="{% url 'dashboard_redirect' %}" class="btn-ghost">{% trans "Cancel" %}</a>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}

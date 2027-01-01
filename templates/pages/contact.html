@@ -24,6 +24,10 @@
 
                     <form method="post">
                         {% csrf_token %}
+                        <div class="hidden" aria-hidden="true">
+                            <label for="id_website">Website</label>
+                            <input type="text" name="website" id="id_website" tabindex="-1" autocomplete="off">
+                        </div>
 
                         {% if form.errors %}
                         <div class="alert alert-error mb-4">
@@ -74,6 +78,7 @@
                     <h2 class="text-h3 font-display font-semibold text-ink mb-4">{% trans "Contact Information" %}</h2>
 
                     <div class="bg-paper-2 rounded-lg p-6 space-y-6 border border-border">
+                        {% if org_settings.address %}
                         <div class="flex items-start space-x-4">
                             <div class="flex-shrink-0 w-10 h-10 bg-accent-soft rounded-md flex items-center justify-center">
                                 <svg class="w-5 h-5 text-accent" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -83,14 +88,12 @@
                             </div>
                             <div>
                                 <h3 class="text-sm font-semibold text-ink">{% trans "Address" %}</h3>
-                                <p class="text-sm text-ink-3 mt-1">
-                                    Rua Exemplo, 123 - Centro<br>
-                                    São Paulo - SP, 01000-000<br>
-                                    {% trans "Brazil" %}
-                                </p>
+                                <p class="text-sm text-ink-3 mt-1">{{ org_settings.address|linebreaksbr }}</p>
                             </div>
                         </div>
+                        {% endif %}
 
+                        {% if org_settings.email %}
                         <div class="flex items-start space-x-4">
                             <div class="flex-shrink-0 w-10 h-10 bg-accent-soft rounded-md flex items-center justify-center">
                                 <svg class="w-5 h-5 text-accent" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -100,11 +103,13 @@
                             <div>
                                 <h3 class="text-sm font-semibold text-ink">{% trans "Email" %}</h3>
                                 <p class="text-sm text-ink-3 mt-1">
-                                    <a href="mailto:contato@amae.org.br" class="text-accent hover:text-accent-hover">contato@amae.org.br</a>
+                                    <a href="mailto:{{ org_settings.email }}" class="text-accent hover:text-accent-hover">{{ org_settings.email }}</a>
                                 </p>
                             </div>
                         </div>
+                        {% endif %}
 
+                        {% if org_settings.phone %}
                         <div class="flex items-start space-x-4">
                             <div class="flex-shrink-0 w-10 h-10 bg-accent-soft rounded-md flex items-center justify-center">
                                 <svg class="w-5 h-5 text-accent" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -114,19 +119,33 @@
                             <div>
                                 <h3 class="text-sm font-semibold text-ink">{% trans "Phone" %}</h3>
                                 <p class="text-sm text-ink-3 mt-1">
-                                    <a href="tel:+551199999999" class="text-accent hover:text-accent-hover">(11) 9999-9999</a>
+                                    <a href="tel:{{ org_settings.phone }}" class="text-accent hover:text-accent-hover">{{ org_settings.phone }}</a>
                                 </p>
                             </div>
                         </div>
+                        {% endif %}
+
+                        {% if org_settings.cnpj %}
+                        <div class="flex items-start space-x-4">
+                            <div class="flex-shrink-0 w-10 h-10 bg-accent-soft rounded-md flex items-center justify-center">
+                                <svg class="w-5 h-5 text-accent" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4"/>
+                                </svg>
+                            </div>
+                            <div>
+                                <h3 class="text-sm font-semibold text-ink">CNPJ</h3>
+                                <p class="text-sm text-ink-3 mt-1">{{ org_settings.cnpj }}</p>
+                            </div>
+                        </div>
+                        {% endif %}
                     </div>
 
+                    {% if org_settings.office_hours %}
                     <div class="mt-6 bg-accent-soft/30 rounded-lg p-6 border border-border">
                         <h3 class="text-sm font-semibold text-ink mb-2">{% trans "Office Hours" %}</h3>
-                        <p class="text-sm text-ink-3">
-                            {% trans "Monday to Friday: 8:00 AM to 6:00 PM" %}<br>
-                            {% trans "Saturday: 8:00 AM to 12:00 PM" %}
-                        </p>
+                        <p class="text-sm text-ink-3">{{ org_settings.office_hours|linebreaksbr }}</p>
                     </div>
+                    {% endif %}
                 </div>
             </div>
         </div>

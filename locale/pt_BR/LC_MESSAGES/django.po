@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-09-01 15:05-0300\n"
+"POT-Creation-Date: 2027-01-01 18:04-0300\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -18,473 +18,945 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=2; plural=(n > 1);\n"
 
-#: accounts/forms.py:17 pages/models.py:94 templates/accounts/login.html:50
+#: accounts/forms.py:24 pages/models.py:110 templates/accounts/login.html:63
+#: templates/accounts/password_reset_form.html:25
 #: templates/accounts/register_investor.html:67
 #: templates/accounts/register_missionary.html:75
-#: templates/missions/investor_detail.html:20 templates/pages/contact.html:50
-#: templates/pages/contact.html:101
+#: templates/missions/investor_detail.html:20 templates/pages/contact.html:54
+#: templates/pages/contact.html:104
 msgid "Email"
 msgstr "E-mail"
 
-#: accounts/forms.py:27
+#: accounts/forms.py:41
 msgid "This email is already registered."
 msgstr "Este e-mail já está cadastrado."
 
-#: accounts/forms.py:41
+#: accounts/forms.py:55
 msgid "Investor name"
 msgstr "Nome do investidor"
 
-#: accounts/forms.py:70
+#: accounts/forms.py:85
 msgid "First name"
 msgstr "Nome"
 
-#: accounts/forms.py:72
+#: accounts/forms.py:87
 msgid "Last name"
 msgstr "Sobrenome"
 
-#: finance/models.py:6 templates/admin/finance/transaction/change_list.html:8
-msgid "Income"
-msgstr "Receitas"
-
-#: finance/models.py:7
-msgid "Expense"
-msgstr "Despesas"
-
-#: finance/models.py:11 missions/models.py:52 missions/models.py:146
-#: missions/models.py:184 pages/models.py:93 templates/pages/contact.html:44
-msgid "Name"
-msgstr "Nome"
-
-#: finance/models.py:13 finance/models.py:33
-msgid "Type"
-msgstr "Tipo"
-
-#: finance/models.py:17 pages/models.py:26
-msgid "Order"
-msgstr "Ordem"
-
-#: finance/models.py:18 missions/models.py:219
-#: templates/missions/investor_dashboard.html:55
-#: templates/missions/missionary_dashboard.html:47
-msgid "Active"
-msgstr "Ativo"
-
-#: finance/models.py:24
-msgid "Financial Category"
-msgstr "Categoria Financeira"
-
-#: finance/models.py:25
-msgid "Financial Categories"
-msgstr "Categorias Financeiras"
-
-#: finance/models.py:41 pages/models.py:25
-msgid "Category"
-msgstr "Categoria"
-
-#: finance/models.py:49 missions/models.py:261
-msgid "Adoption"
-msgstr "Adoção"
-
-#: finance/models.py:51 missions/models.py:53 missions/models.py:147
-#: pages/models.py:69
-msgid "Description"
-msgstr "Descrição"
-
-#: finance/models.py:53
-msgid "Amount (R$)"
-msgstr "Valor (R$)"
-
-#: finance/models.py:57
-msgid "Date"
-msgstr "Data"
-
-#: finance/models.py:58
-msgid "Reference month"
-msgstr "Mês de referência"
-
-#: finance/models.py:59
-msgid "Reference year"
-msgstr "Ano de referência"
-
-#: finance/models.py:60
-msgid "Notes"
-msgstr "Observações"
-
-#: finance/models.py:66
-msgid "Transaction"
-msgstr "Transação"
-
-#: finance/models.py:67
-msgid "Transactions"
-msgstr "Transações"
-
-#: missions/models.py:39
-msgid "North"
-msgstr "Norte"
-
-#: missions/models.py:40
-msgid "Northeast"
-msgstr "Nordeste"
-
-#: missions/models.py:41
-msgid "Central-West"
-msgstr "Centro-Oeste"
-
-#: missions/models.py:42
-msgid "Southeast"
-msgstr "Sudeste"
-
-#: missions/models.py:43
-msgid "South"
-msgstr "Sul"
-
-#: missions/models.py:48 templates/missions/mission_field_map.html:89
-msgid "Assisted"
-msgstr "Assistido"
-
-#: missions/models.py:49 templates/missions/mission_field_map.html:90
-msgid "Partially assisted"
-msgstr "Parcialmente assistido"
-
-#: missions/models.py:50 templates/missions/mission_field_map.html:91
-msgid "Unassisted"
-msgstr "Não assistido"
-
-#: missions/models.py:55
-msgid "Country"
-msgstr "País"
-
-#: missions/models.py:61
-msgid "Region"
-msgstr "Região"
-
-#: missions/models.py:63 missions/models.py:149 missions/models.py:186
-msgid "State"
-msgstr "Estado"
-
-#: missions/models.py:64
-msgid "Approximate population"
-msgstr "População aproximada"
-
-#: missions/models.py:66
-msgid "Missionaries needed"
-msgstr "Missionários necessários"
-
-#: missions/models.py:68
-msgid "Number of missionaries needed to serve this field"
-msgstr "Número de missionários necessários para atender este campo"
-
-#: missions/models.py:71 missions/models.py:252 missions/models.py:302
-msgid "Status"
-msgstr "Status"
-
-#: missions/models.py:143 missions/models.py:181
+#: accounts/models.py:11 missions/models.py:173 missions/models.py:222
 msgid "User"
 msgstr "Usuário"
 
-#: missions/models.py:144
-msgid "Login account linked to this missionary profile"
-msgstr "Conta de login vinculada a este perfil de missionário"
+#: accounts/models.py:13
+msgid "Email verified"
+msgstr "E-mail verificado"
 
-#: missions/models.py:148 missions/models.py:185
-msgid "City"
-msgstr "Cidade"
+#: accounts/models.py:14
+msgid "Verified at"
+msgstr "Verificado em"
 
-#: missions/models.py:150
-msgid "Photo"
-msgstr "Foto"
+#: accounts/models.py:18
+msgid "Email Verification"
+msgstr "Verificação de E-mail"
 
-#: missions/models.py:155
-msgid "Mission fields"
-msgstr "Campos missionários"
+#: accounts/models.py:19
+msgid "Email Verifications"
+msgstr "Verificações de E-mail"
 
-#: missions/models.py:158
-msgid "Show on public site"
-msgstr "Exibir no site público"
+#: accounts/models.py:22
+msgid "Verified"
+msgstr "Verificado"
 
-#: missions/models.py:160
-msgid "Defines if the missionary appears on the public site listing"
-msgstr "Define se o missionário aparece na listagem do site público"
-
-#: missions/models.py:166 missions/models.py:227 missions/models.py:293
-#: templates/base.html:63 templates/base.html:109
-msgid "Missionary"
-msgstr "Missionário"
-
-#: missions/models.py:167 templates/base.html:25 templates/base.html:93
-#: templates/missions/mission_field_map.html:43
-#: templates/missions/mission_field_map.html:87
-#: templates/missions/missionary_list.html:4
-#: templates/missions/missionary_list.html:9
-msgid "Missionaries"
-msgstr "Missionários"
-
-#: missions/models.py:182
-msgid "Login account linked to this investor profile"
-msgstr "Conta de login vinculada a este perfil de investidor"
-
-#: missions/models.py:187
-msgid "Contact email"
-msgstr "E-mail de contato"
-
-#: missions/models.py:188
-msgid "Contact phone"
-msgstr "Telefone de contato"
-
-#: missions/models.py:190
-msgid "Display full name"
-msgstr "Exibir nome completo"
-
-#: missions/models.py:192
-msgid ""
-"If unchecked, only the first and last letters of the name will be displayed "
-"publicly"
-msgstr "Se desmarcado, apenas a primeira e última letra do nome serão exibidas publicamente"
-
-#: missions/models.py:198 missions/models.py:233 templates/base.html:62
-#: templates/base.html:108
-msgid "Investor"
-msgstr "Investidor"
-
-#: missions/models.py:199 templates/missions/investor_list.html:4
-#: templates/missions/investor_list.html:9
-msgid "Investors"
-msgstr "Investidores"
-
-#: missions/models.py:218 missions/models.py:285
-#: templates/missions/investor_dashboard.html:78
-#: templates/missions/missionary_dashboard.html:71
+#: accounts/models.py:22 missions/models.py:263 missions/models.py:386
+#: templates/admin/finance/transaction/reconciliation.html:34
+#: templates/admin/finance/transaction/reconciliation.html:87
+#: templates/missions/investor_dashboard.html:217
+#: templates/missions/missionary_dashboard.html:191
 msgid "Pending"
 msgstr "Pendente"
 
-#: missions/models.py:220
+#: accounts/views.py:63
+msgid "This verification link is invalid or has expired."
+msgstr "Este link de verificação é inválido ou expirou."
+
+#: accounts/views.py:75
+msgid "Your email address has been verified!"
+msgstr "Seu endereço de e-mail foi verificado!"
+
+#: accounts/views.py:84
+msgid "Your email address is already verified."
+msgstr "Seu endereço de e-mail já está verificado."
+
+#: accounts/views.py:89
+msgid "A new verification link has been sent to your email address."
+msgstr "Um novo link de verificação foi enviado para o seu e-mail."
+
+#: accounts/views.py:190
+msgid "Incorrect password. Account was not deleted."
+msgstr "Senha incorreta. A conta não foi excluída."
+
+#: accounts/views.py:220
+msgid "Your account has been permanently deleted."
+msgstr "Sua conta foi excluída permanentemente."
+
+#: amae/images.py:30
+msgid "Image file is too large. Maximum allowed size is 5 MB."
+msgstr "O arquivo de imagem é muito grande. O tamanho máximo permitido é 5 MB."
+
+#: amae/images.py:40
+msgid "Upload a valid image file (JPEG, PNG, or WEBP)."
+msgstr "Envie um arquivo de imagem válido (JPEG, PNG ou WEBP)."
+
+#: amae/images.py:47
+msgid "Unsupported image format. Please upload a JPEG, PNG, or WEBP image."
+msgstr "Formato de imagem não suportado. Envie uma imagem JPEG, PNG ou WEBP."
+
+#: amae/notifications.py:51
+msgid "Confirm your email address - AMAE"
+msgstr "Confirme seu endereço de e-mail - AMAE"
+
+#: amae/notifications.py:53
+#, python-format
+msgid ""
+"Hello %(name)s,\n"
+"\n"
+"Please confirm your email address by visiting the link below:\n"
+"%(url)s\n"
+"\n"
+"This link expires in 48 hours.\n"
+"\n"
+"AMAE"
+msgstr ""
+"Olá %(name)s,\n"
+"\n"
+"Por favor, confirme seu endereço de e-mail acessando o link abaixo:\n"
+"%(url)s\n"
+"\n"
+"Este link expira em 48 horas.\n"
+"\n"
+"AMAE"
+
+#: finance/models.py:10 templates/admin/finance/transaction/change_list.html:8
+msgid "Income"
+msgstr "Receitas"
+
+#: finance/models.py:11
+msgid "Expense"
+msgstr "Despesas"
+
+#: finance/models.py:15 missions/models.py:61 missions/models.py:176
+#: missions/models.py:225 pages/models.py:109 templates/pages/contact.html:48
+msgid "Name"
+msgstr "Nome"
+
+#: finance/models.py:17 finance/models.py:37
+msgid "Type"
+msgstr "Tipo"
+
+#: finance/models.py:21 pages/models.py:35
+msgid "Order"
+msgstr "Ordem"
+
+#: finance/models.py:22 missions/models.py:264
+#: templates/missions/investor_dashboard.html:107
+#: templates/missions/missionary_dashboard.html:80
+#: templates/missions/missionary_dashboard.html:167
+msgid "Active"
+msgstr "Ativo"
+
+#: finance/models.py:28
+msgid "Financial Category"
+msgstr "Categoria Financeira"
+
+#: finance/models.py:29
+msgid "Financial Categories"
+msgstr "Categorias Financeiras"
+
+#: finance/models.py:45 pages/models.py:34
+msgid "Category"
+msgstr "Categoria"
+
+#: finance/models.py:53 missions/models.py:307
+msgid "Adoption"
+msgstr "Adoção"
+
+#: finance/models.py:55 missions/models.py:62 missions/models.py:177
+#: pages/models.py:80 templates/missions/investor_dashboard.html:171
+msgid "Description"
+msgstr "Descrição"
+
+#: finance/models.py:57 templates/missions/investor_dashboard.html:173
+msgid "Amount (R$)"
+msgstr "Valor (R$)"
+
+#: finance/models.py:62 templates/missions/investor_dashboard.html:169
+msgid "Date"
+msgstr "Data"
+
+#: finance/models.py:64
+#: templates/admin/finance/transaction/reconciliation.html:10
+msgid "Reference month"
+msgstr "Mês de referência"
+
+#: finance/models.py:68
+#: templates/admin/finance/transaction/reconciliation.html:18
+msgid "Reference year"
+msgstr "Ano de referência"
+
+#: finance/models.py:71
+msgid "Notes"
+msgstr "Observações"
+
+#: finance/models.py:77
+msgid "Transaction"
+msgstr "Transação"
+
+#: finance/models.py:78
+msgid "Transactions"
+msgstr "Transações"
+
+#: finance/models.py:93
+msgid "Transaction type must match the category type."
+msgstr "O tipo da transação deve corresponder ao tipo da categoria."
+
+#: finance/models.py:95
+msgid "Amount must be greater than zero."
+msgstr "O valor deve ser maior que zero."
+
+#: finance/models.py:97
+msgid "Reference month must be between 1 and 12."
+msgstr "O mês de referência deve estar entre 1 e 12."
+
+#: missions/admin.py:110
+msgid "Field request approved - AMAE"
+msgstr "Solicitação de campo aprovada - AMAE"
+
+#: missions/admin.py:112
+#, python-format
+msgid ""
+"Hello %(name)s,\n"
+"\n"
+"Your request to serve in \"%(field)s\" has been approved!"
+msgstr ""
+"Olá %(name)s,\n"
+"\n"
+"Sua solicitação para servir em \"%(field)s\" foi aprovada!"
+
+#: missions/admin.py:140
+msgid "Field request update - AMAE"
+msgstr "Atualização da solicitação de campo - AMAE"
+
+#: missions/admin.py:142
+#, python-format
+msgid ""
+"Hello %(name)s,\n"
+"\n"
+"Your request for field \"%(field)s\" was not approved at this time."
+msgstr ""
+"Olá %(name)s,\n"
+"\n"
+"Sua solicitação para o campo \"%(field)s\" não foi aprovada neste momento."
+
+#: missions/admin.py:186
+msgid "Adoption approved - AMAE"
+msgstr "Adoção aprovada - AMAE"
+
+#: missions/admin.py:188
+#, python-format
+msgid ""
+"Hello %(investor)s,\n"
+"\n"
+"Your adoption of missionary \"%(missionary)s\" (R$ %(value)s/month) has been "
+"approved and is now active!"
+msgstr ""
+"Olá %(investor)s,\n"
+"\n"
+"Sua adoção do(a) missionário(a) \"%(missionary)s\" (R$ %(value)s/mês) foi "
+"aprovada e já está ativa!"
+
+#: missions/admin.py:199
+msgid "New active adoption - AMAE"
+msgstr "Nova adoção ativa - AMAE"
+
+#: missions/admin.py:201
+#, python-format
+msgid ""
+"Hello %(missionary)s,\n"
+"\n"
+"A new adoption supporting your ministry (%(investor)s) is now active!"
+msgstr ""
+"Olá %(missionary)s,\n"
+"\n"
+"Uma nova adoção apoiando seu ministério (%(investor)s) está ativa!"
+
+#: missions/admin.py:228
+msgid "Adoption request update - AMAE"
+msgstr "Atualização da solicitação de adoção - AMAE"
+
+#: missions/admin.py:230
+#, python-format
+msgid ""
+"Hello %(investor)s,\n"
+"\n"
+"Your adoption request for \"%(missionary)s\" was cancelled by administration."
+msgstr ""
+"Olá %(investor)s,\n"
+"\n"
+"Sua solicitação de adoção para \"%(missionary)s\" foi cancelada pela "
+"administração."
+
+#: missions/forms.py:65
+msgid "e.g. Monthly update from the field"
+msgstr "ex.: Atualização mensal do campo"
+
+#: missions/forms.py:73
+msgid "Share news, testimonies and progress..."
+msgstr "Compartilhe notícias, testemunhos e avanços..."
+
+#: missions/forms.py:80
+msgid "Optional prayer requests..."
+msgstr "Pedidos de oração opcionais..."
+
+#: missions/models.py:48
+msgid "North"
+msgstr "Norte"
+
+#: missions/models.py:49
+msgid "Northeast"
+msgstr "Nordeste"
+
+#: missions/models.py:50
+msgid "Central-West"
+msgstr "Centro-Oeste"
+
+#: missions/models.py:51
+msgid "Southeast"
+msgstr "Sudeste"
+
+#: missions/models.py:52
+msgid "South"
+msgstr "Sul"
+
+#: missions/models.py:57 templates/missions/mission_field_map.html:128
+#: templates/pages/page_detail.html:29
+msgid "Assisted"
+msgstr "Assistido"
+
+#: missions/models.py:58 templates/missions/mission_field_map.html:129
+msgid "Partially assisted"
+msgstr "Parcialmente assistido"
+
+#: missions/models.py:59 templates/missions/mission_field_map.html:130
+msgid "Unassisted"
+msgstr "Não assistido"
+
+#: missions/models.py:64
+msgid "Country"
+msgstr "País"
+
+#: missions/models.py:70 templates/missions/mission_field_map.html:39
+msgid "Region"
+msgstr "Região"
+
+#: missions/models.py:73 missions/models.py:180 missions/models.py:228
+#: templates/missions/mission_field_map.html:48
+#: templates/missions/missionary_list.html:27
+msgid "State"
+msgstr "Estado"
+
+#: missions/models.py:75 templates/missions/mission_field_detail.html:82
+msgid "Approximate population"
+msgstr "População aproximada"
+
+#: missions/models.py:77
+msgid "Missionaries needed"
+msgstr "Missionários necessários"
+
+#: missions/models.py:79
+msgid "Number of missionaries needed to serve this field"
+msgstr "Número de missionários necessários para atender este campo"
+
+#: missions/models.py:82 missions/models.py:298 missions/models.py:403
+#: templates/admin/finance/transaction/reconciliation.html:67
+#: templates/missions/mission_field_map.html:30
+msgid "Status"
+msgstr "Status"
+
+#: missions/models.py:174
+msgid "Login account linked to this missionary profile"
+msgstr "Conta de login vinculada a este perfil de missionário"
+
+#: missions/models.py:178 missions/models.py:226
+msgid "City"
+msgstr "Cidade"
+
+#: missions/models.py:183 missions/models.py:490
+msgid "Photo"
+msgstr "Foto"
+
+#: missions/models.py:192
+msgid "Mission fields"
+msgstr "Campos missionários"
+
+#: missions/models.py:195
+msgid "Show on public site"
+msgstr "Exibir no site público"
+
+#: missions/models.py:197
+msgid "Defines if the missionary appears on the public site listing"
+msgstr "Define se o missionário aparece na listagem do site público"
+
+#: missions/models.py:203 missions/models.py:272 missions/models.py:394
+#: missions/models.py:476
+#: templates/admin/finance/transaction/reconciliation.html:63
+#: templates/base.html:84 templates/base.html:140
+#: templates/missions/investor_dashboard.html:170
+msgid "Missionary"
+msgstr "Missionário"
+
+#: missions/models.py:204 templates/base.html:40 templates/base.html:124
+#: templates/missions/mission_field_map.html:86
+#: templates/missions/mission_field_map.html:126
+#: templates/missions/missionary_list.html:4
+#: templates/missions/missionary_list.html:9
+#: templates/pages/page_detail.html:33
+msgid "Missionaries"
+msgstr "Missionários"
+
+#: missions/models.py:223
+msgid "Login account linked to this investor profile"
+msgstr "Conta de login vinculada a este perfil de investidor"
+
+#: missions/models.py:230 pages/models.py:167
+msgid "Contact email"
+msgstr "E-mail de contato"
+
+#: missions/models.py:231 pages/models.py:172
+msgid "Contact phone"
+msgstr "Telefone de contato"
+
+#: missions/models.py:233
+msgid "Display full name"
+msgstr "Exibir nome completo"
+
+#: missions/models.py:236
+msgid ""
+"If unchecked, only the first and last letters of the name will be displayed "
+"publicly"
+msgstr ""
+"Se desmarcado, apenas a primeira e última letra do nome serão exibidas "
+"publicamente"
+
+#: missions/models.py:243 missions/models.py:278
+#: templates/admin/finance/transaction/reconciliation.html:62
+#: templates/base.html:83 templates/base.html:139
+msgid "Investor"
+msgstr "Investidor"
+
+#: missions/models.py:244
+msgid "Investors"
+msgstr "Investidores"
+
+#: missions/models.py:265
 msgid "Completed"
 msgstr "Concluído"
 
-#: missions/models.py:221
+#: missions/models.py:266
 msgid "Cancelled"
 msgstr "Cancelado"
 
-#: missions/models.py:241 missions/models.py:299
+#: missions/models.py:286 missions/models.py:400 missions/models.py:484
+#: templates/admin/finance/transaction/reconciliation.html:64
+#: templates/missions/missionary_list.html:36
 msgid "Mission Field"
 msgstr "Campo Missionário"
 
-#: missions/models.py:244 templates/missions/investor_dashboard.html:151
+#: missions/models.py:289
+#: templates/admin/finance/transaction/reconciliation.html:65
+#: templates/missions/investor_dashboard.html:291
+#: templates/missions/missionary_detail.html:87
 msgid "Monthly amount (R$)"
 msgstr "Valor mensal (R$)"
 
-#: missions/models.py:249
+#: missions/models.py:295
 msgid "Start date"
 msgstr "Data de início"
 
-#: missions/models.py:250
+#: missions/models.py:296
 msgid "End date"
 msgstr "Data de término"
 
-#: missions/models.py:262 templates/missions/missionary_detail.html:48
+#: missions/models.py:308 templates/missions/missionary_detail.html:102
 msgid "Adoptions"
 msgstr "Adoções"
 
-#: missions/models.py:286
+#: missions/models.py:330
+msgid "Monthly amount cannot be negative."
+msgstr "O valor mensal não pode ser negativo."
+
+#: missions/models.py:332
+msgid "End date cannot be earlier than start date."
+msgstr "A data de término não pode ser anterior à data de início."
+
+#: missions/models.py:387
 msgid "Approved"
 msgstr "Aprovado"
 
-#: missions/models.py:287 templates/missions/missionary_dashboard.html:95
+#: missions/models.py:388 templates/missions/missionary_dashboard.html:215
 msgid "Rejected"
 msgstr "Recusado"
 
-#: missions/models.py:308 pages/models.py:96 templates/pages/contact.html:62
+#: missions/models.py:409 pages/models.py:112 templates/pages/contact.html:66
 msgid "Message"
 msgstr "Mensagem"
 
-#: missions/models.py:310
+#: missions/models.py:412
 msgid "Optional message from the missionary about interest in this field"
 msgstr "Mensagem opcional do missionário sobre o interesse neste campo"
 
-#: missions/models.py:313
+#: missions/models.py:416
 msgid "Reviewed at"
 msgstr "Revisado em"
 
-#: missions/models.py:320
+#: missions/models.py:423
 msgid "Reviewed by"
 msgstr "Revisado por"
 
-#: missions/models.py:324
+#: missions/models.py:427
 msgid "Mission Field Request"
 msgstr "Solicitação de Campo Missionário"
 
-#: missions/models.py:325
+#: missions/models.py:428
 msgid "Mission Field Requests"
 msgstr "Solicitações de Campo Missionário"
 
-#: missions/views.py:85
+#: missions/models.py:486 pages/models.py:14
+msgid "Title"
+msgstr "Título"
+
+#: missions/models.py:487
+msgid "Update content"
+msgstr "Conteúdo da atualização"
+
+#: missions/models.py:488 templates/missions/investor_dashboard.html:152
+#: templates/missions/mission_field_detail.html:116
+#: templates/missions/missionary_dashboard.html:147
+#: templates/missions/missionary_detail.html:143
+msgid "Prayer requests"
+msgstr "Pedidos de oração"
+
+#: missions/models.py:496
+msgid "Visible publicly"
+msgstr "Visível publicamente"
+
+#: missions/models.py:499
+msgid ""
+"If unchecked, only investors supporting this missionary can see this update"
+msgstr ""
+"Se desmarcado, apenas os investidores que apoiam este missionário poderão "
+"ver esta atualização"
+
+#: missions/models.py:507
+msgid "Field Update"
+msgstr "Atualização de Campo"
+
+#: missions/models.py:508 templates/missions/missionary_dashboard.html:95
+#: templates/missions/missionary_detail.html:129
+msgid "Field Updates"
+msgstr "Atualizações de Campo"
+
+#: missions/views.py:150
 msgid "Missionary not found."
 msgstr "Missionário não encontrado."
 
-#: missions/views.py:178
+#: missions/views.py:356 missions/views.py:380 missions/views.py:414
 msgid "Your missionary profile has not been linked yet."
 msgstr "Seu perfil de missionário ainda não foi vinculado."
 
-#: missions/views.py:193
+#: missions/views.py:363 missions/views.py:599
+msgid "Profile updated successfully."
+msgstr "Perfil atualizado com sucesso."
+
+#: missions/views.py:388
+msgid "Field update published successfully."
+msgstr "Atualização de campo publicada com sucesso."
+
+#: missions/views.py:391
+msgid "Could not publish update. Please check the form fields."
+msgstr ""
+"Não foi possível publicar a atualização. Verifique os campos do formulário."
+
+#: missions/views.py:405
+msgid "Field update deleted."
+msgstr "Atualização de campo excluída."
+
+#: missions/views.py:430 missions/views.py:446
 #, python-format
 msgid "Request sent for field \"%(field_name)s\". Awaiting approval."
-msgstr "Solicitação enviada para o campo \"%(field_name)s\". Aguardando aprovação."
+msgstr ""
+"Solicitação enviada para o campo \"%(field_name)s\". Aguardando aprovação."
 
-#: missions/views.py:197
+#: missions/views.py:450
 msgid "You have already requested this field."
 msgstr "Você já solicitou este campo."
 
-#: missions/views.py:219
+#: missions/views.py:454
+msgid "New mission field request - AMAE"
+msgstr "Nova solicitação de campo missionário - AMAE"
+
+#: missions/views.py:456
+#, python-format
+msgid ""
+"Missionary \"%(missionary)s\" requested to serve in \"%(field)s\".\n"
+"\n"
+"Message: %(message)s"
+msgstr ""
+"O(a) missionário(a) \"%(missionary)s\" solicitou servir em \"%(field)s\".\n"
+"\n"
+"Mensagem: %(message)s"
+
+#: missions/views.py:486
 #, python-format
 msgid "Request for \"%(field_name)s\" cancelled."
 msgstr "Solicitação para \"%(field_name)s\" cancelada."
 
-#: missions/views.py:309
+#: missions/views.py:592 missions/views.py:665
 msgid "Your investor profile has not been linked yet."
 msgstr "Seu perfil de investidor ainda não foi vinculado."
 
-#: missions/views.py:317
+#: missions/views.py:615
+msgid "Receipt not found."
+msgstr "Recibo não encontrado."
+
+#: missions/views.py:671
+msgid "Invalid missionary or field."
+msgstr "Missionário ou campo inválido."
+
+#: missions/views.py:678
 msgid "Mission field does not belong to the selected missionary."
 msgstr "O campo missionário não pertence ao missionário selecionado."
 
-#: missions/views.py:323
+#: missions/views.py:684 missions/views.py:755
 msgid "Invalid monthly amount."
 msgstr "Valor mensal inválido."
 
-#: missions/views.py:326
+#: missions/views.py:687
 msgid "Monthly amount must be greater than zero."
 msgstr "O valor mensal deve ser maior que zero."
 
-#: missions/views.py:332
+#: missions/views.py:696 missions/views.py:713
 msgid ""
 "You already have an active or pending adoption for this missionary in this "
 "field."
-msgstr "Você já possui uma adoção ativa ou pendente para este missionário neste campo."
+msgstr ""
+"Você já possui uma adoção ativa ou pendente para este missionário neste "
+"campo."
 
-#: missions/views.py:346
+#: missions/views.py:719
+msgid "New adoption request - AMAE"
+msgstr "Nova solicitação de adoção - AMAE"
+
+#: missions/views.py:721
+#, python-format
+msgid ""
+"Investor \"%(investor)s\" requested adoption of \"%(missionary)s\" in field "
+"\"%(field)s\" (R$ %(value)s/month)."
+msgstr ""
+"O investidor \"%(investor)s\" solicitou adoção de \"%(missionary)s\" no "
+"campo \"%(field)s\" (R$ %(value)s/mês)."
+
+#: missions/views.py:734
 #, python-format
 msgid "Adoption request sent for \"%(missionary_name)s\". Awaiting approval."
-msgstr "Solicitação de adoção enviada para \"%(missionary_name)s\". Aguardando aprovação."
+msgstr ""
+"Solicitação de adoção enviada para \"%(missionary_name)s\". Aguardando "
+"aprovação."
 
-#: missions/views.py:369
+#: missions/views.py:763
+msgid "Adoption monthly amount updated - AMAE"
+msgstr "Valor mensal da adoção atualizado - AMAE"
+
+#: missions/views.py:765
+#, python-format
+msgid ""
+"Investor \"%(investor)s\" updated monthly support for \"%(missionary)s\" "
+"from R$ %(old)s to R$ %(new)s."
+msgstr ""
+"O investidor \"%(investor)s\" atualizou o apoio mensal para "
+"\"%(missionary)s\" de R$ %(old)s para R$ %(new)s."
+
+#: missions/views.py:776
+msgid "Monthly amount updated successfully."
+msgstr "Valor mensal atualizado com sucesso."
+
+#: missions/views.py:798
+msgid "Active adoption ended by investor - AMAE"
+msgstr "Adoção ativa encerrada pelo investidor - AMAE"
+
+#: missions/views.py:800
+#, python-format
+msgid ""
+"Investor \"%(investor)s\" ended the active adoption for \"%(missionary)s\"."
+msgstr ""
+"O investidor \"%(investor)s\" encerrou a adoção ativa para "
+"\"%(missionary)s\"."
+
+#: missions/views.py:810
+#, python-format
+msgid "Adoption for \"%(missionary_name)s\" has been ended."
+msgstr "A adoção para \"%(missionary_name)s\" foi encerrada."
+
+#: missions/views.py:833
 #, python-format
 msgid "Adoption request for \"%(missionary_name)s\" cancelled."
 msgstr "Solicitação de adoção para \"%(missionary_name)s\" cancelada."
 
-#: pages/models.py:6
-msgid "Title"
-msgstr "Título"
-
-#: pages/models.py:8
+#: pages/models.py:16
 msgid "Content"
 msgstr "Conteúdo"
 
-#: pages/models.py:9 pages/models.py:27 pages/models.py:51
+#: pages/models.py:17 pages/models.py:36 pages/models.py:61
 msgid "Published"
 msgstr "Publicado"
 
-#: pages/models.py:15
+#: pages/models.py:23
 msgid "Page"
 msgstr "Página"
 
-#: pages/models.py:16
+#: pages/models.py:24
 msgid "Pages"
 msgstr "Páginas"
 
-#: pages/models.py:23
+#: pages/models.py:32
 msgid "Question"
 msgstr "Pergunta"
 
-#: pages/models.py:24
+#: pages/models.py:33
 msgid "Answer"
 msgstr "Resposta"
 
-#: pages/models.py:33
+#: pages/models.py:42
 msgid "FAQ"
 msgstr "FAQ"
 
-#: pages/models.py:34
+#: pages/models.py:43
 msgid "FAQs"
 msgstr "FAQs"
 
-#: pages/models.py:41
+#: pages/models.py:51
 msgid "Author name"
 msgstr "Nome do autor"
 
-#: pages/models.py:42
+#: pages/models.py:52
 msgid "Role"
 msgstr "Cargo / Função"
 
-#: pages/models.py:43 pages/models.py:57
+#: pages/models.py:53 pages/models.py:67
 msgid "Testimonial"
 msgstr "Depoimento"
 
-#: pages/models.py:49
+#: pages/models.py:59
 msgid "Mission field"
 msgstr "Campo missionário"
 
-#: pages/models.py:58 templates/base.html:28 templates/base.html:96
-#: templates/base.html:137 templates/pages/testimonials.html:4
-#: templates/pages/testimonials.html:11
+#: pages/models.py:68 templates/base.html:43 templates/base.html:127
+#: templates/base.html:168 templates/missions/mission_field_detail.html:128
+#: templates/pages/testimonials.html:4 templates/pages/testimonials.html:11
 msgid "Testimonials"
 msgstr "Testemunhos"
 
-#: pages/models.py:66
+#: pages/models.py:77
 msgid "Identifier"
 msgstr "Identificador"
 
-#: pages/models.py:66
+#: pages/models.py:77
 msgid "E.g.: home_hero, login_side"
 msgstr "Ex.: home_hero, login_side"
 
-#: pages/models.py:69
+#: pages/models.py:80
 msgid "Where this image is used"
 msgstr "Onde esta imagem é utilizada"
 
-#: pages/models.py:71
+#: pages/models.py:83
 msgid "Image (upload)"
 msgstr "Imagem (upload)"
 
-#: pages/models.py:73
+#: pages/models.py:89
 msgid "External URL"
 msgstr "URL externa"
 
-#: pages/models.py:73
+#: pages/models.py:89
 msgid "External image URL (e.g. Unsplash)"
 msgstr "URL da imagem externa (ex: Unsplash)"
 
-#: pages/models.py:75
+#: pages/models.py:91
 msgid "Alt text"
 msgstr "Texto alternativo"
 
-#: pages/models.py:79
+#: pages/models.py:95
 msgid "Site Image"
 msgstr "Imagem do Site"
 
-#: pages/models.py:80
+#: pages/models.py:96
 msgid "Site Images"
 msgstr "Imagens do Site"
 
-#: pages/models.py:95 templates/pages/contact.html:56
+#: pages/models.py:111 templates/pages/contact.html:60
 msgid "Subject"
 msgstr "Assunto"
 
-#: pages/models.py:97
+#: pages/models.py:113
 msgid "Read"
 msgstr "Lida"
 
-#: pages/models.py:102
+#: pages/models.py:118
 msgid "Contact Message"
 msgstr "Mensagem de Contato"
 
-#: pages/models.py:103
+#: pages/models.py:119
 msgid "Contact Messages"
 msgstr "Mensagens de Contato"
 
-#: templates/accounts/login.html:4 templates/accounts/login.html:64
+#: pages/models.py:127
+msgid "Organization name"
+msgstr "Nome da organização"
+
+#: pages/models.py:131
+msgid "Short name"
+msgstr "Sigla / Nome curto"
+
+#: pages/models.py:132
+msgid "CNPJ"
+msgstr "CNPJ"
+
+#: pages/models.py:134
+msgid "PIX key"
+msgstr "Chave PIX"
+
+#: pages/models.py:137
+msgid "Bank name"
+msgstr "Banco"
+
+#: pages/models.py:140
+msgid "Bank agency"
+msgstr "Agência bancária"
+
+#: pages/models.py:143
+msgid "Bank account"
+msgstr "Conta bancária"
+
+#: pages/models.py:146
+msgid "President / Signer name"
+msgstr "Nome do Presidente / Assinante"
+
+#: pages/models.py:152
+msgid "President / Signer role"
+msgstr "Cargo do Presidente / Assinante"
+
+#: pages/models.py:158
+msgid "Receipt city"
+msgstr "Cidade do recibo"
+
+#: pages/models.py:161 templates/pages/contact.html:90
+msgid "Address"
+msgstr "Endereço"
+
+#: pages/models.py:164
+msgid "Institutional address displayed on the Contact page"
+msgstr "Endereço institucional exibido na página de Contato"
+
+#: pages/models.py:178
+msgid "Office hours"
+msgstr "Horário de atendimento"
+
+#: pages/models.py:185 pages/models.py:186
+msgid "Organization Settings"
+msgstr "Configurações da Organização"
+
+#: pages/views.py:93
+#, python-format
+msgid "New contact message: %(subject)s"
+msgstr "Nova mensagem de contato: %(subject)s"
+
+#: pages/views.py:96
+#, python-format
+msgid ""
+"From: %(name)s <%(email)s>\n"
+"\n"
+"Subject: %(subject)s\n"
+"\n"
+"%(message)s"
+msgstr ""
+"De: %(name)s <%(email)s>\n"
+"\n"
+"Assunto: %(subject)s\n"
+"\n"
+"%(message)s"
+
+#: templates/403.html:4 templates/403.html:10
+msgid "Access Denied"
+msgstr "Acesso Negado"
+
+#: templates/403.html:12
+msgid "You do not have permission to access this resource."
+msgstr "Você não tem permissão para acessar este recurso."
+
+#: templates/403.html:14 templates/404.html:15
+#: templates/missions/investor_detail.html:9
+#: templates/pages/page_detail.html:76
+msgid "Back to home"
+msgstr "Voltar ao início"
+
+#: templates/404.html:4 templates/404.html:10
+msgid "Page Not Found"
+msgstr "Página Não Encontrada"
+
+#: templates/404.html:12
+msgid "The page you are looking for may have been moved or no longer exists."
+msgstr "A página que você procura pode ter sido movida ou não existe mais."
+
+#: templates/404.html:16 templates/home.html:23
+msgid "View Mission Fields"
+msgstr "Ver Campos Missionários"
+
+#: templates/accounts/delete_account.html:4
+#: templates/accounts/delete_account.html:9
+msgid "Delete Account"
+msgstr "Excluir Conta"
+
+#: templates/accounts/delete_account.html:11
+msgid ""
+"This action permanently removes your login account and hides/anonymizes your "
+"personal contact details. Financial records required for accounting are "
+"retained without personal contact details."
+msgstr "Esta ação remove permanentemente sua conta de acesso e oculta/anonimiza seus dados pessoais de contato. Registros financeiros exigidos para contabilidade são mantidos sem dados pessoais de contato."
+
+#: templates/accounts/delete_account.html:22
+msgid "Are you sure you want to permanently delete your account?"
+msgstr "Tem certeza de que deseja excluir permanentemente sua conta?"
+
+#: templates/accounts/delete_account.html:25
+msgid "Confirm your password"
+msgstr "Confirme sua senha"
+
+#: templates/accounts/delete_account.html:30
+#: templates/missions/investor_profile_edit.html:71
+#: templates/missions/missionary_profile_edit.html:73
+msgid "Delete my account"
+msgstr "Excluir minha conta"
+
+#: templates/accounts/delete_account.html:31
+#: templates/accounts/password_change_form.html:40
+#: templates/missions/investor_profile_edit.html:62
+#: templates/missions/missionary_profile_edit.html:64
+msgid "Cancel"
+msgstr "Cancelar"
+
+#: templates/accounts/login.html:4 templates/accounts/login.html:82
+#: templates/accounts/password_reset_complete.html:13
 #: templates/accounts/register_investor.html:97
-#: templates/accounts/register_missionary.html:105 templates/base.html:61
-#: templates/base.html:107
+#: templates/accounts/register_missionary.html:105 templates/base.html:82
+#: templates/base.html:138 templates/missions/missionary_detail.html:96
 msgid "Log in"
 msgstr "Entrar"
 
@@ -500,7 +972,9 @@ msgstr "Marcos 16:15"
 msgid ""
 "AMAE connects investors and missionaries, strengthening missionary work "
 "around the world."
-msgstr "A AMAE conecta investidores e missionários, fortalecendo a obra missionária ao redor do mundo."
+msgstr ""
+"A AMAE conecta investidores e missionários, fortalecendo a obra missionária "
+"ao redor do mundo."
 
 #: templates/accounts/login.html:32
 msgid "Welcome back"
@@ -510,41 +984,172 @@ msgstr "Bem-vindo de volta"
 msgid "Sign in to your account to continue"
 msgstr "Entre na sua conta para continuar"
 
-#: templates/accounts/login.html:45
+#: templates/accounts/login.html:58
 msgid "Invalid email or password. Please check your credentials and try again."
-msgstr "E-mail ou senha inválidos. Verifique suas credenciais e tente novamente."
+msgstr ""
+"E-mail ou senha inválidos. Verifique suas credenciais e tente novamente."
 
-#: templates/accounts/login.html:52
+#: templates/accounts/login.html:65
+#: templates/accounts/password_reset_form.html:27
 #: templates/accounts/register_missionary.html:77
 msgid "your@email.com"
 msgstr "seu@email.com"
 
-#: templates/accounts/login.html:57
+#: templates/accounts/login.html:71
 #: templates/accounts/register_investor.html:74
 #: templates/accounts/register_missionary.html:82
 msgid "Password"
 msgstr "Senha"
 
-#: templates/accounts/login.html:59
+#: templates/accounts/login.html:73
+msgid "Forgot your password?"
+msgstr "Esqueceu sua senha?"
+
+#: templates/accounts/login.html:77
 msgid "Enter your password"
 msgstr "Digite sua senha"
 
-#: templates/accounts/login.html:70
+#: templates/accounts/login.html:88
 msgid "Don't have an account yet?"
 msgstr "Ainda não tem uma conta?"
 
-#: templates/accounts/login.html:77 templates/accounts/register_investor.html:4
+#: templates/accounts/login.html:95 templates/accounts/register_investor.html:4
 #: templates/accounts/register_investor.html:32
 #: templates/accounts/register_investor.html:88
 msgid "Register Investor"
 msgstr "Cadastrar Investidor"
 
-#: templates/accounts/login.html:84
+#: templates/accounts/login.html:102
 #: templates/accounts/register_missionary.html:4
 #: templates/accounts/register_missionary.html:32
 #: templates/accounts/register_missionary.html:96
 msgid "Register Missionary"
 msgstr "Cadastrar Missionário"
+
+#: templates/accounts/password_change_done.html:4
+msgid "Password Changed"
+msgstr "Senha Alterada"
+
+#: templates/accounts/password_change_done.html:9
+msgid "Password changed"
+msgstr "Senha alterada"
+
+#: templates/accounts/password_change_done.html:10
+msgid "Your password was updated successfully."
+msgstr "Sua senha foi atualizada com sucesso."
+
+#: templates/accounts/password_change_done.html:11
+#: templates/missions/investor_profile_edit.html:10
+#: templates/missions/missionary_profile_edit.html:10
+msgid "Back to Dashboard"
+msgstr "Voltar ao Painel"
+
+#: templates/accounts/password_change_form.html:4
+#: templates/accounts/password_change_form.html:9
+#: templates/missions/investor_dashboard.html:21
+#: templates/missions/missionary_dashboard.html:21
+msgid "Change Password"
+msgstr "Alterar Senha"
+
+#: templates/accounts/password_change_form.html:10
+msgid "Update your account password."
+msgstr "Atualize a senha da sua conta."
+
+#: templates/accounts/password_change_form.html:24
+msgid "Current password"
+msgstr "Senha atual"
+
+#: templates/accounts/password_change_form.html:29
+#: templates/accounts/password_reset_confirm.html:25
+msgid "New password"
+msgstr "Nova senha"
+
+#: templates/accounts/password_change_form.html:34
+#: templates/accounts/password_reset_confirm.html:30
+msgid "Confirm new password"
+msgstr "Confirmar nova senha"
+
+#: templates/accounts/password_change_form.html:39
+msgid "Update password"
+msgstr "Atualizar senha"
+
+#: templates/accounts/password_reset_complete.html:4
+msgid "Password Updated"
+msgstr "Senha Atualizada"
+
+#: templates/accounts/password_reset_complete.html:9
+msgid "Password updated"
+msgstr "Senha atualizada"
+
+#: templates/accounts/password_reset_complete.html:11
+msgid "Your password has been set. You can now log in with your new password."
+msgstr "Sua senha foi definida. Agora você já pode entrar com sua nova senha."
+
+#: templates/accounts/password_reset_confirm.html:4
+#: templates/accounts/password_reset_confirm.html:10
+msgid "Set New Password"
+msgstr "Definir Nova Senha"
+
+#: templates/accounts/password_reset_confirm.html:11
+msgid "Enter your new password twice to confirm."
+msgstr "Digite sua nova senha duas vezes para confirmar."
+
+#: templates/accounts/password_reset_confirm.html:34
+msgid "Save new password"
+msgstr "Salvar nova senha"
+
+#: templates/accounts/password_reset_confirm.html:38
+msgid "Invalid link"
+msgstr "Link inválido"
+
+#: templates/accounts/password_reset_confirm.html:40
+msgid ""
+"This password reset link is invalid or has already been used. Please request "
+"a new one."
+msgstr ""
+"Este link de redefinição de senha é inválido ou já foi usado. Solicite um "
+"novo link."
+
+#: templates/accounts/password_reset_confirm.html:42
+msgid "Request new link"
+msgstr "Solicitar novo link"
+
+#: templates/accounts/password_reset_done.html:4
+msgid "Reset Email Sent"
+msgstr "E-mail de Redefinição Enviado"
+
+#: templates/accounts/password_reset_done.html:9
+msgid "Check your inbox"
+msgstr "Verifique sua caixa de entrada"
+
+#: templates/accounts/password_reset_done.html:11
+msgid ""
+"If an account exists with the email you entered, you will receive password "
+"reset instructions shortly."
+msgstr ""
+"Se existir uma conta com o e-mail informado, você receberá as instruções "
+"para redefinir sua senha em breve."
+
+#: templates/accounts/password_reset_done.html:13
+#: templates/accounts/password_reset_form.html:35
+msgid "Back to login"
+msgstr "Voltar ao login"
+
+#: templates/accounts/password_reset_form.html:4
+#: templates/accounts/password_reset_form.html:9
+msgid "Reset Password"
+msgstr "Redefinir Senha"
+
+#: templates/accounts/password_reset_form.html:11
+msgid ""
+"Enter your email address and we will send you instructions to set a new "
+"password."
+msgstr ""
+"Informe seu e-mail e enviaremos instruções para cadastrar uma nova senha."
+
+#: templates/accounts/password_reset_form.html:30
+msgid "Send reset link"
+msgstr "Enviar link de redefinição"
 
 #: templates/accounts/register_investor.html:17
 msgid ""
@@ -559,7 +1164,9 @@ msgstr "2 Coríntios 9:7"
 msgid ""
 "Register as an investor and be part of a network that supports missionaries "
 "around the world."
-msgstr "Cadastre-se como investidor e faça parte de uma rede que apoia missionários em todo o mundo."
+msgstr ""
+"Cadastre-se como investidor e faça parte de uma rede que apoia missionários "
+"em todo o mundo."
 
 #: templates/accounts/register_investor.html:33
 msgid "Create an investor account on the platform"
@@ -606,7 +1213,7 @@ msgstr "Já possui uma conta?"
 msgid "Are you a missionary?"
 msgstr "Você é missionário?"
 
-#: templates/accounts/register_investor.html:106 templates/home.html:153
+#: templates/accounts/register_investor.html:106 templates/home.html:157
 msgid "Register as Missionary"
 msgstr "Cadastrar como Missionário"
 
@@ -622,7 +1229,9 @@ msgstr "Isaías 6:8"
 msgid ""
 "Register as a missionary and connect with investors who want to support your "
 "calling."
-msgstr "Cadastre-se como missionário e conecte-se com investidores que desejam apoiar seu chamado."
+msgstr ""
+"Cadastre-se como missionário e conecte-se com investidores que desejam "
+"apoiar seu chamado."
 
 #: templates/accounts/register_missionary.html:33
 msgid "Create your missionary account on the platform"
@@ -648,7 +1257,8 @@ msgstr "Seu sobrenome"
 msgid "Do you want to be an investor?"
 msgstr "Você quer ser investidor?"
 
-#: templates/accounts/register_missionary.html:114 templates/home.html:150
+#: templates/accounts/register_missionary.html:114 templates/home.html:154
+#: templates/missions/missionary_detail.html:95
 msgid "Register as Investor"
 msgstr "Cadastrar como Investidor"
 
@@ -665,6 +1275,7 @@ msgid "Expenses"
 msgstr "Despesas"
 
 #: templates/admin/finance/transaction/change_list.html:16
+#: templates/pages/page_detail.html:54
 msgid "Balance"
 msgstr "Saldo"
 
@@ -676,80 +1287,140 @@ msgstr "Relatório Detalhado"
 msgid "General Report"
 msgstr "Relatório Geral"
 
-#: templates/base.html:24 templates/base.html:92 templates/base.html:135
+#: templates/admin/finance/transaction/change_list.html:33
+msgid "Export CSV"
+msgstr "Exportar CSV"
+
+#: templates/admin/finance/transaction/change_list.html:37
+msgid "Monthly Reconciliation"
+msgstr "Conciliação Mensal"
+
+#: templates/admin/finance/transaction/reconciliation.html:6
+msgid "Back to Transactions"
+msgstr "Voltar às Transações"
+
+#: templates/admin/finance/transaction/reconciliation.html:21
+#: templates/missions/mission_field_map.html:57
+#: templates/missions/missionary_list.html:45
+msgid "Filter"
+msgstr "Filtrar"
+
+#: templates/admin/finance/transaction/reconciliation.html:26
+msgid "Expected"
+msgstr "Previsto"
+
+#: templates/admin/finance/transaction/reconciliation.html:30
+#: templates/admin/finance/transaction/reconciliation.html:66
+msgid "Received"
+msgstr "Recebido"
+
+#: templates/admin/finance/transaction/reconciliation.html:46
+msgid "Income category"
+msgstr "Categoria de receita"
+
+#: templates/admin/finance/transaction/reconciliation.html:53
+msgid "Generate transactions for selected"
+msgstr "Gerar lançamentos selecionados"
+
+#: templates/admin/finance/transaction/reconciliation.html:85
+msgid "Paid"
+msgstr "Pago"
+
+#: templates/admin/finance/transaction/reconciliation.html:93
+msgid "No active adoptions found."
+msgstr "Nenhuma adoção ativa encontrada."
+
+#: templates/base.html:8 templates/base.html:12
+msgid ""
+"AMAE connects investors with missionaries across Brazil and worldwide, "
+"strengthening missionary work through transparent partnerships."
+msgstr "A AMAE conecta investidores a missionários no Brasil e no mundo, fortalecendo a obra missionária por meio de parcerias transparentes."
+
+#: templates/base.html:28
+msgid "Skip to main content"
+msgstr "Pular para o conteúdo principal"
+
+#: templates/base.html:30
+msgid "Main navigation"
+msgstr "Navegação principal"
+
+#: templates/base.html:39 templates/base.html:123 templates/base.html:166
 #: templates/home.html:93 templates/missions/mission_field_map.html:4
-#: templates/missions/mission_field_map.html:16
-#: templates/missions/missionary_detail.html:40
+#: templates/missions/mission_field_map.html:19
+#: templates/missions/missionary_detail.html:61
+#: templates/pages/page_detail.html:25
 msgid "Mission Fields"
 msgstr "Campos Missionários"
 
-#: templates/base.html:26 templates/base.html:94 templates/base.html:145
+#: templates/base.html:41 templates/base.html:125 templates/base.html:176
 msgid "About Us"
 msgstr "Quem Somos"
 
-#: templates/base.html:27 templates/base.html:95 templates/base.html:136
+#: templates/base.html:42 templates/base.html:126 templates/base.html:167
 #: templates/home.html:42
 msgid "How It Works"
 msgstr "Como Funciona"
 
-#: templates/base.html:29 templates/base.html:97 templates/base.html:147
+#: templates/base.html:44 templates/base.html:128 templates/base.html:178
 #: templates/pages/contact.html:4
 msgid "Contact"
 msgstr "Contato"
 
-#: templates/base.html:51 templates/base.html:53 templates/base.html:100
-#: templates/base.html:102
+#: templates/base.html:72 templates/base.html:74 templates/base.html:131
+#: templates/base.html:133
 msgid "Dashboard"
 msgstr "Painel"
 
-#: templates/base.html:58
+#: templates/base.html:79
 msgid "Log out"
 msgstr "Sair"
 
-#: templates/base.html:66
+#: templates/base.html:92
 msgid "Menu"
 msgstr "Menu"
 
-#: templates/base.html:78 templates/base.html:165
+#: templates/base.html:108 templates/base.html:196
 msgid "Language"
 msgstr "Idioma"
 
-#: templates/base.html:129
+#: templates/base.html:160
 msgid ""
 "Connecting investors with missionaries throughout Brazil, strengthening "
 "missionary work through supportive partnerships."
-msgstr "Conectando investidores a missionários por todo o Brasil, fortalecendo a obra missionária através de parcerias de apoio."
+msgstr ""
+"Conectando investidores a missionários por todo o Brasil, fortalecendo a "
+"obra missionária através de parcerias de apoio."
 
-#: templates/base.html:133
+#: templates/base.html:164
 msgid "Platform"
 msgstr "Plataforma"
 
-#: templates/base.html:138 templates/pages/faq.html:4
+#: templates/base.html:169 templates/pages/faq.html:4
 #: templates/pages/faq.html:10
 msgid "Frequently Asked Questions"
 msgstr "Perguntas Frequentes"
 
-#: templates/base.html:143
+#: templates/base.html:174
 msgid "Institutional"
 msgstr "Institucional"
 
-#: templates/base.html:146
+#: templates/base.html:177
 msgid "Transparency"
 msgstr "Transparência"
 
-#: templates/base.html:152
+#: templates/base.html:183
 msgid "Legal"
 msgstr "Legal"
 
-#: templates/base.html:154
+#: templates/base.html:185
 msgid "Privacy Policy"
 msgstr "Política de Privacidade"
 
-#: templates/base.html:155
+#: templates/base.html:186
 msgid "Terms of Use"
 msgstr "Termos de Uso"
 
-#: templates/base.html:162
+#: templates/base.html:193
 msgid "Strategic Missionary Support Agency"
 msgstr "Agência Missionária de Apoio Estratégico"
 
@@ -762,15 +1433,14 @@ msgid ""
 "AMAE exists to unite investors with missionaries bringing hope and "
 "transformation to communities across Brazil. Together, we can make a "
 "difference."
-msgstr "A AMAE existe para unir investidores a missionários que levam esperança e transformação a comunidades por todo o Brasil. Juntos, podemos fazer a diferença."
+msgstr ""
+"A AMAE existe para unir investidores a missionários que levam esperança e "
+"transformação a comunidades por todo o Brasil. Juntos, podemos fazer a "
+"diferença."
 
 #: templates/home.html:20
 msgid "\"And how can anyone preach unless they are sent?\" — Romans 10:15"
 msgstr "\"E como pregarão, se não forem enviados?\" — Romanos 10:15"
-
-#: templates/home.html:23
-msgid "View Mission Fields"
-msgstr "Ver Campos Missionários"
 
 #: templates/home.html:27
 msgid "I Want to Invest"
@@ -788,7 +1458,9 @@ msgstr "Passo a passo"
 msgid ""
 "In three simple steps, you can start supporting missionaries and "
 "transforming lives."
-msgstr "Em três passos simples, você pode começar a apoiar missionários e transformar vidas."
+msgstr ""
+"Em três passos simples, você pode começar a apoiar missionários e "
+"transformar vidas."
 
 #: templates/home.html:54
 msgid "Sign Up"
@@ -798,7 +1470,9 @@ msgstr "Cadastre-se"
 msgid ""
 "Register as an investor or missionary on the platform. The process is quick "
 "and free."
-msgstr "Registre-se como investidor ou missionário na plataforma. O processo é rápido e gratuito."
+msgstr ""
+"Registre-se como investidor ou missionário na plataforma. O processo é "
+"rápido e gratuito."
 
 #: templates/home.html:65
 msgid "Explore Fields"
@@ -808,7 +1482,9 @@ msgstr "Explore os Campos"
 msgid ""
 "Browse the interactive map and discover missionary fields across all of "
 "Brazil."
-msgstr "Navegue pelo mapa interativo e conheça os campos missionários espalhados por todo o Brasil."
+msgstr ""
+"Navegue pelo mapa interativo e conheça os campos missionários espalhados por "
+"todo o Brasil."
 
 #: templates/home.html:76
 msgid "Adopt a Missionary"
@@ -818,7 +1494,9 @@ msgstr "Adote um Missionário"
 msgid ""
 "Commit to supporting a missionary family financially and in prayer. Follow "
 "their impact closely."
-msgstr "Comprometa-se a apoiar financeiramente e em oração uma família missionária. Acompanhe o impacto de perto."
+msgstr ""
+"Comprometa-se a apoiar financeiramente e em oração uma família missionária. "
+"Acompanhe o impacto de perto."
 
 #: templates/home.html:89
 msgid "Our Impact in Numbers"
@@ -832,155 +1510,260 @@ msgstr "Missionários Cadastrados"
 msgid "Partner Investors"
 msgstr "Investidores Parceiros"
 
-#: templates/home.html:118
+#: templates/home.html:105 templates/pages/page_detail.html:37
+msgid "Active Adoptions"
+msgstr "Adoções Ativas"
+
+#: templates/home.html:122
 msgid "A Mission that Transforms Lives"
 msgstr "Uma Missão que Transforma Vidas"
 
-#: templates/home.html:121
+#: templates/home.html:125
 msgid ""
 "AMAE was born from the vision that no missionary should work alone. We "
 "believe that when investors unite in purpose, entire communities are "
 "transformed by the Gospel."
-msgstr "A AMAE nasceu da visão de que nenhum missionário deveria trabalhar sozinho. Acreditamos que quando investidores se unem em propósito, comunidades inteiras são transformadas pelo Evangelho."
+msgstr ""
+"A AMAE nasceu da visão de que nenhum missionário deveria trabalhar sozinho. "
+"Acreditamos que quando investidores se unem em propósito, comunidades "
+"inteiras são transformadas pelo Evangelho."
 
-#: templates/home.html:124
+#: templates/home.html:128
 msgid ""
 "Our platform connects committed investors with dedicated missionaries, "
 "creating a financial, spiritual, and prayer support network that strengthens "
 "missionary work in every corner of Brazil."
-msgstr "Nossa plataforma conecta investidores comprometidos com missionários dedicados, criando uma rede de apoio financeiro, espiritual e em oração que fortalece o trabalho missionário em cada canto do Brasil."
+msgstr ""
+"Nossa plataforma conecta investidores comprometidos com missionários "
+"dedicados, criando uma rede de apoio financeiro, espiritual e em oração que "
+"fortalece o trabalho missionário em cada canto do Brasil."
 
-#: templates/home.html:127
+#: templates/home.html:131
 msgid "Explore Fields on the Map"
 msgstr "Conheça os Campos no Mapa"
 
-#: templates/home.html:141
+#: templates/home.html:145
 msgid "Be Part of this Mission"
 msgstr "Faça parte desta missão"
 
-#: templates/home.html:143
+#: templates/home.html:147
 msgid "\"The harvest is plentiful, but the workers are few.\" — Luke 10:2"
 msgstr "\"A seara é grande, mas os trabalhadores são poucos.\" — Lucas 10:2"
 
-#: templates/home.html:145
+#: templates/home.html:149
 msgid ""
 "Whether you are an investor looking to support missionary work or a "
 "missionary seeking faithful partners, AMAE is the right place for you. Join "
 "today and make a difference."
-msgstr "Seja você um investidor que deseja apoiar a obra missionária ou um missionário buscando parceiros fiéis, a AMAE é o lugar certo para você. Cadastre-se hoje e faça a diferença."
+msgstr ""
+"Seja você um investidor que deseja apoiar a obra missionária ou um "
+"missionário buscando parceiros fiéis, a AMAE é o lugar certo para você. "
+"Cadastre-se hoje e faça a diferença."
 
-#: templates/home.html:157
+#: templates/home.html:161
 msgid "Explore Mission Fields"
 msgstr "Explorar Campos Missionários"
 
 #: templates/missions/investor_dashboard.html:4
-#: templates/missions/investor_dashboard.html:9
+#: templates/missions/investor_dashboard.html:11
 msgid "Investor Dashboard"
 msgstr "Painel do Investidor"
 
-#: templates/missions/investor_dashboard.html:11
+#: templates/missions/investor_dashboard.html:13
 #, python-format
 msgid "Hello, %(name)s — track your adoptions and support new missionaries"
 msgstr "Olá, %(name)s — acompanhe suas adoções e apoie novos missionários"
 
-#: templates/missions/investor_dashboard.html:13
+#: templates/missions/investor_dashboard.html:15
 msgid "Your investor profile is not yet linked"
 msgstr "Seu perfil de investidor ainda não está vinculado"
 
-#: templates/missions/investor_dashboard.html:33
-#: templates/missions/missionary_dashboard.html:33
+#: templates/missions/investor_dashboard.html:20
+#: templates/missions/missionary_dashboard.html:20
+msgid "Edit Profile"
+msgstr "Editar Perfil"
+
+#: templates/missions/investor_dashboard.html:40
+#: templates/missions/missionary_dashboard.html:40
+msgid "Please confirm your email address using the link we sent to your inbox."
+msgstr ""
+"Por favor, confirme seu e-mail usando o link que enviamos para sua caixa de "
+"entrada."
+
+#: templates/missions/investor_dashboard.html:43
+#: templates/missions/missionary_dashboard.html:43
+msgid "Resend verification email"
+msgstr "Reenviar e-mail de verificação"
+
+#: templates/missions/investor_dashboard.html:53
+#: templates/missions/missionary_dashboard.html:60
 msgid "Profile Not Yet Linked"
 msgstr "Perfil ainda não vinculado"
 
-#: templates/missions/investor_dashboard.html:34
+#: templates/missions/investor_dashboard.html:54
 msgid ""
 "Your account was created, but has not yet been linked to an investor "
 "profile. Please contact the AMAE administration to complete your "
 "registration."
-msgstr "Sua conta foi criada, mas ainda não foi associada a um perfil de investidor. Entre em contato com a administração da AMAE para concluir seu cadastro."
+msgstr ""
+"Sua conta foi criada, mas ainda não foi associada a um perfil de investidor. "
+"Entre em contato com a administração da AMAE para concluir seu cadastro."
 
-#: templates/missions/investor_dashboard.html:35
-#: templates/missions/missionary_dashboard.html:35
+#: templates/missions/investor_dashboard.html:55
+#: templates/missions/missionary_dashboard.html:62
 #: templates/pages/contact.html:10
 msgid "Contact Us"
 msgstr "Entrar em contato"
 
-#: templates/missions/investor_dashboard.html:41
+#: templates/missions/investor_dashboard.html:61
 msgid "Active monthly investment"
 msgstr "Investimento mensal ativo"
 
-#: templates/missions/investor_dashboard.html:43
+#: templates/missions/investor_dashboard.html:63
 #, python-format
 msgid "%(counter)s active adoption"
 msgid_plural "%(counter)s active adoptions"
 msgstr[0] "%(counter)s adoção ativa"
 msgstr[1] "%(counter)s adoções ativas"
 
-#: templates/missions/investor_dashboard.html:48
+#: templates/missions/investor_dashboard.html:69
+msgid "How to Send Offerings"
+msgstr "Como Enviar Ofertas"
+
+#: templates/missions/investor_dashboard.html:77
+msgid "Copied!"
+msgstr "Copiado!"
+
+#: templates/missions/investor_dashboard.html:80
+msgid "Copy PIX"
+msgstr "Copiar PIX"
+
+#: templates/missions/investor_dashboard.html:88
+msgid "Agency"
+msgstr "Agência"
+
+#: templates/missions/investor_dashboard.html:89
+msgid "Account"
+msgstr "Conta"
+
+#: templates/missions/investor_dashboard.html:99
 msgid "Your Active Adoptions"
 msgstr "Suas adoções ativas"
 
-#: templates/missions/investor_dashboard.html:60
-#: templates/missions/investor_dashboard.html:83
-#: templates/missions/investor_dashboard.html:105
+#: templates/missions/investor_dashboard.html:112
+#: templates/missions/investor_dashboard.html:222
+#: templates/missions/investor_dashboard.html:244
+#: templates/missions/missionary_dashboard.html:85
 msgid "month"
 msgstr "mês"
 
-#: templates/missions/investor_dashboard.html:61
+#: templates/missions/investor_dashboard.html:113
+#: templates/missions/missionary_dashboard.html:86
 msgid "Since"
 msgstr "Desde"
 
-#: templates/missions/investor_dashboard.html:66
+#: templates/missions/investor_dashboard.html:121
+msgid "Update"
+msgstr "Atualizar"
+
+#: templates/missions/investor_dashboard.html:123
+msgid "Are you sure you want to end this active adoption?"
+msgstr "Tem certeza de que deseja encerrar esta adoção ativa?"
+
+#: templates/missions/investor_dashboard.html:125
+msgid "End adoption"
+msgstr "Encerrar adoção"
+
+#: templates/missions/investor_dashboard.html:132
 msgid "You have no active adoptions yet."
 msgstr "Você ainda não tem adoções ativas."
 
-#: templates/missions/investor_dashboard.html:72
-#: templates/missions/missionary_dashboard.html:65
+#: templates/missions/investor_dashboard.html:138
+msgid "Updates from Your Supported Missionaries"
+msgstr "Atualizações dos Missionários que Você Apoia"
+
+#: templates/missions/investor_dashboard.html:164
+msgid "Contributions & Receipts"
+msgstr "Contribuições e Recibos"
+
+#: templates/missions/investor_dashboard.html:172
+msgid "Reference"
+msgstr "Referência"
+
+#: templates/missions/investor_dashboard.html:174
+msgid "Receipt"
+msgstr "Recibo"
+
+#: templates/missions/investor_dashboard.html:194
+msgid "Receipts pagination"
+msgstr "Paginação de recibos"
+
+#: templates/missions/investor_dashboard.html:196
+#: templates/missions/partials/missionary_grid.html:39
+msgid "Previous"
+msgstr "Anterior"
+
+#: templates/missions/investor_dashboard.html:199
+#: templates/missions/partials/missionary_grid.html:42
+#, python-format
+msgid "Page %(current)s of %(total)s"
+msgstr "Página %(current)s de %(total)s"
+
+#: templates/missions/investor_dashboard.html:202
+#: templates/missions/partials/missionary_grid.html:49
+msgid "Next"
+msgstr "Próxima"
+
+#: templates/missions/investor_dashboard.html:211
+#: templates/missions/missionary_dashboard.html:185
 msgid "Pending Requests"
 msgstr "Solicitações pendentes"
 
-#: templates/missions/investor_dashboard.html:84
+#: templates/missions/investor_dashboard.html:223
 msgid "Requested on"
 msgstr "Solicitada em"
 
-#: templates/missions/investor_dashboard.html:87
-#: templates/missions/missionary_dashboard.html:79
+#: templates/missions/investor_dashboard.html:224
+msgid "Cancel this adoption request?"
+msgstr "Cancelar esta solicitação de adoção?"
+
+#: templates/missions/investor_dashboard.html:226
+#: templates/missions/missionary_dashboard.html:199
 msgid "Cancel request"
 msgstr "Cancelar solicitação"
 
-#: templates/missions/investor_dashboard.html:97
+#: templates/missions/investor_dashboard.html:236
 msgid "History"
 msgstr "Histórico"
 
-#: templates/missions/investor_dashboard.html:117
+#: templates/missions/investor_dashboard.html:256
 msgid "Support a New Missionary"
 msgstr "Apoiar um novo missionário"
 
-#: templates/missions/investor_dashboard.html:119
+#: templates/missions/investor_dashboard.html:258
 msgid ""
 "Choose a missionary and a field where you would like to invest. Your request "
 "will be reviewed by administration."
-msgstr "Escolha um missionário e um campo onde gostaria de investir. Sua solicitação será revisada pela administração."
+msgstr ""
+"Escolha um missionário e um campo onde gostaria de investir. Sua solicitação "
+"será revisada pela administração."
 
-#: templates/missions/investor_dashboard.html:143
-#: templates/missions/mission_field_map.html:86
+#: templates/missions/investor_dashboard.html:283
+#: templates/missions/mission_field_map.html:125
+#: templates/missions/missionary_detail.html:79
 msgid "Field"
 msgstr "Campo"
 
-#: templates/missions/investor_dashboard.html:154
+#: templates/missions/investor_dashboard.html:294
+#: templates/missions/missionary_detail.html:90
 msgid "Request adoption"
 msgstr "Solicitar adoção"
 
-#: templates/missions/investor_dashboard.html:161
+#: templates/missions/investor_dashboard.html:302
 msgid "No missionaries available for adoption at the moment."
 msgstr "Nenhum missionário disponível para adoção no momento."
 
-#: templates/missions/investor_detail.html:9
-#: templates/pages/page_detail.html:18
-msgid "Back to home"
-msgstr "Voltar ao início"
-
-#: templates/missions/investor_detail.html:26 templates/pages/contact.html:115
+#: templates/missions/investor_detail.html:26 templates/pages/contact.html:120
 msgid "Phone"
 msgstr "Telefone"
 
@@ -989,129 +1772,305 @@ msgid "Adopted Missionaries"
 msgstr "Missionários Adotados"
 
 #: templates/missions/investor_detail.html:52
-#: templates/missions/missionary_detail.html:65
+#: templates/missions/missionary_detail.html:121
 msgid "No adoptions yet."
 msgstr "Nenhuma adoção ainda."
 
-#: templates/missions/investor_list.html:10
-msgid "Partners who invest in missionary work"
-msgstr "Parceiros que investem na obra missionária"
+#: templates/missions/investor_profile_edit.html:4
+#: templates/missions/investor_profile_edit.html:11
+msgid "Edit Investor Profile"
+msgstr "Editar Perfil do Investidor"
 
-#: templates/missions/investor_list.html:22
-#, python-format
-msgid "%(counter)s adoption"
-msgid_plural "%(counter)s adoptions"
-msgstr[0] "%(counter)s adoção"
-msgstr[1] "%(counter)s adoções"
+#: templates/missions/investor_profile_edit.html:61
+#: templates/missions/missionary_profile_edit.html:63
+msgid "Save changes"
+msgstr "Salvar alterações"
 
-#: templates/missions/investor_list.html:33
-msgid "No investors registered yet."
-msgstr "Nenhum investidor cadastrado ainda."
+#: templates/missions/investor_profile_edit.html:67
+#: templates/missions/missionary_profile_edit.html:69
+msgid "Privacy & Data (LGPD)"
+msgstr "Privacidade e Dados (LGPD)"
 
-#: templates/missions/mission_field_map.html:15
+#: templates/missions/investor_profile_edit.html:68
+#: templates/missions/missionary_profile_edit.html:70
+msgid ""
+"Download a copy of your account data or permanently remove your login "
+"account."
+msgstr "Baixe uma cópia dos dados da sua conta ou remova permanentemente sua conta de acesso."
+
+#: templates/missions/investor_profile_edit.html:70
+#: templates/missions/missionary_profile_edit.html:72
+msgid "Export my data (JSON)"
+msgstr "Exportar meus dados (JSON)"
+
+#: templates/missions/mission_field_detail.html:21
+msgid "Back to mission fields"
+msgstr "Voltar aos campos missionários"
+
+#: templates/missions/mission_field_detail.html:37
+#: templates/missions/missionary_detail.html:31
+msgid "Share on WhatsApp"
+msgstr "Compartilhar no WhatsApp"
+
+#: templates/missions/mission_field_detail.html:40
+#: templates/missions/missionary_detail.html:34
+msgid "Link copied!"
+msgstr "Link copiado!"
+
+#: templates/missions/mission_field_detail.html:42
+#: templates/missions/missionary_detail.html:36
+msgid "Copy link"
+msgstr "Copiar link"
+
+#: templates/missions/mission_field_detail.html:50
+msgid "About this Field"
+msgstr "Sobre este Campo"
+
+#: templates/missions/mission_field_detail.html:54
+msgid "No description provided yet."
+msgstr "Nenhuma descrição informada ainda."
+
+#: templates/missions/mission_field_detail.html:59
+msgid "Missionaries Serving Here"
+msgstr "Missionários Servindo Aqui"
+
+#: templates/missions/mission_field_detail.html:72
+msgid "Field Overview"
+msgstr "Resumo do Campo"
+
+#: templates/missions/mission_field_detail.html:74
+msgid "Missionary Coverage"
+msgstr "Cobertura Missionária"
+
+#: templates/missions/mission_field_detail.html:87
+msgid "Locations"
+msgstr "Localidades"
+
+#: templates/missions/mission_field_detail.html:95
+#: templates/missions/missionary_detail.html:155
+msgid "Mission Field Locations"
+msgstr "Localidades dos Campos Missionários"
+
+#: templates/missions/mission_field_detail.html:102
+msgid "Recent Field Updates"
+msgstr "Atualizações Recentes do Campo"
+
+#: templates/missions/mission_field_map.html:18
 msgid "Interactive Map"
 msgstr "Mapa interativo"
 
-#: templates/missions/mission_field_map.html:17
+#: templates/missions/mission_field_map.html:20
 msgid "\"The fields are already ripe for harvest.\" — John 4:35"
 msgstr "\"Os campos já estão brancos para a ceifa.\" — João 4:35"
 
-#: templates/missions/mission_field_map.html:51
-#: templates/missions/missionary_dashboard.html:123
+#: templates/missions/mission_field_map.html:26
+#: templates/missions/missionary_list.html:21
+msgid "Search"
+msgstr "Buscar"
+
+#: templates/missions/mission_field_map.html:27
+msgid "Field name..."
+msgstr "Nome do campo..."
+
+#: templates/missions/mission_field_map.html:32
+msgid "All statuses"
+msgstr "Todos os status"
+
+#: templates/missions/mission_field_map.html:41
+msgid "All regions"
+msgstr "Todas as regiões"
+
+#: templates/missions/mission_field_map.html:50
+#: templates/missions/missionary_list.html:29
+msgid "All states"
+msgstr "Todos os estados"
+
+#: templates/missions/mission_field_map.html:59
+#: templates/missions/missionary_list.html:47
+msgid "Clear"
+msgstr "Limpar"
+
+#: templates/missions/mission_field_map.html:96
+#: templates/missions/missionary_dashboard.html:244
 msgid "location"
 msgstr "localidade"
 
-#: templates/missions/mission_field_map.html:51
-#: templates/missions/missionary_dashboard.html:123
+#: templates/missions/mission_field_map.html:96
+#: templates/missions/missionary_dashboard.html:244
 msgid "locations"
 msgstr "localidades"
 
-#: templates/missions/mission_field_map.html:55
+#: templates/missions/mission_field_map.html:97
+msgid "View details"
+msgstr "Ver detalhes"
+
+#: templates/missions/mission_field_map.html:103
 msgid "No mission fields registered yet."
 msgstr "Nenhum campo missionário cadastrado ainda."
 
 #: templates/missions/missionary_dashboard.html:4
-#: templates/missions/missionary_dashboard.html:9
+#: templates/missions/missionary_dashboard.html:11
 msgid "Missionary Dashboard"
 msgstr "Painel do Missionário"
 
-#: templates/missions/missionary_dashboard.html:11
+#: templates/missions/missionary_dashboard.html:13
 #, python-format
 msgid "Hello, %(name)s — choose the fields where you want to serve"
 msgstr "Olá, %(name)s — escolha os campos onde você quer servir"
 
-#: templates/missions/missionary_dashboard.html:13
+#: templates/missions/missionary_dashboard.html:15
 msgid "Your missionary profile is not yet linked"
 msgstr "Seu perfil de missionário ainda não está vinculado"
 
-#: templates/missions/missionary_dashboard.html:34
+#: templates/missions/missionary_dashboard.html:50
+msgid ""
+"Your missionary profile is currently private and not visible in the public "
+"directory."
+msgstr "Seu perfil missionário está privado no momento e não aparece no diretório público."
+
+#: templates/missions/missionary_dashboard.html:51
+msgid "Make profile public"
+msgstr "Tornar perfil público"
+
+#: templates/missions/missionary_dashboard.html:61
 msgid ""
 "Your account was created, but has not yet been linked to a missionary "
 "profile. Please contact the AMAE administration to complete your "
 "registration."
-msgstr "Sua conta foi criada, mas ainda não foi associada a um perfil de missionário. Entre em contato com a administração da AMAE para concluir seu cadastro."
+msgstr ""
+"Sua conta foi criada, mas ainda não foi associada a um perfil de "
+"missionário. Entre em contato com a administração da AMAE para concluir seu "
+"cadastro."
 
-#: templates/missions/missionary_dashboard.html:40
+#: templates/missions/missionary_dashboard.html:69
+msgid "Active monthly support"
+msgstr "Apoio mensal ativo"
+
+#: templates/missions/missionary_dashboard.html:71
+#, python-format
+msgid "%(counter)s active supporter"
+msgid_plural "%(counter)s active supporters"
+msgstr[0] "%(counter)s apoiador ativo"
+msgstr[1] "%(counter)s apoiadores ativos"
+
+#: templates/missions/missionary_dashboard.html:98
+msgid "Publish New Update"
+msgstr "Publicar Nova Atualização"
+
+#: templates/missions/missionary_dashboard.html:125
+msgid "Publish update"
+msgstr "Publicar atualização"
+
+#: templates/missions/missionary_dashboard.html:137
+msgid "Supporters only"
+msgstr "Somente apoiadores"
+
+#: templates/missions/missionary_dashboard.html:140
+msgid "Delete this field update?"
+msgstr "Excluir esta atualização de campo?"
+
+#: templates/missions/missionary_dashboard.html:142
+msgid "Delete"
+msgstr "Excluir"
+
+#: templates/missions/missionary_dashboard.html:152
+msgid ""
+"You haven't published any field updates yet. Share news and prayer requests "
+"with your supporters!"
+msgstr ""
+"Você ainda não publicou atualizações de campo. Compartilhe notícias e "
+"pedidos de oração com seus apoiadores!"
+
+#: templates/missions/missionary_dashboard.html:160
 msgid "Fields Where You Serve"
 msgstr "Campos onde você serve"
 
-#: templates/missions/missionary_dashboard.html:59
+#: templates/missions/missionary_dashboard.html:179
 msgid "You are not yet linked to any missionary fields."
 msgstr "Você ainda não está vinculado a nenhum campo missionário."
 
-#: templates/missions/missionary_dashboard.html:76
+#: templates/missions/missionary_dashboard.html:196
 msgid "Sent on"
 msgstr "Enviada em"
 
-#: templates/missions/missionary_dashboard.html:89
+#: templates/missions/missionary_dashboard.html:197
+msgid "Cancel this field request?"
+msgstr "Cancelar esta solicitação de campo?"
+
+#: templates/missions/missionary_dashboard.html:209
 msgid "Rejected Requests"
 msgstr "Solicitações recusadas"
 
-#: templates/missions/missionary_dashboard.html:97
+#: templates/missions/missionary_dashboard.html:217
 msgid "Reviewed on"
 msgstr "Revisada em"
 
-#: templates/missions/missionary_dashboard.html:105
+#: templates/missions/missionary_dashboard.html:225
 msgid "Available Fields"
 msgstr "Campos disponíveis"
 
-#: templates/missions/missionary_dashboard.html:107
+#: templates/missions/missionary_dashboard.html:227
 msgid ""
 "Choose a field where you would like to serve. Your request will be reviewed "
 "by administration."
-msgstr "Escolha um campo onde gostaria de servir. Sua solicitação será revisada pela administração."
+msgstr ""
+"Escolha um campo onde gostaria de servir. Sua solicitação será revisada pela "
+"administração."
 
-#: templates/missions/missionary_dashboard.html:126
+#: templates/missions/missionary_dashboard.html:248
 msgid "Optional message..."
 msgstr "Mensagem opcional..."
 
-#: templates/missions/missionary_dashboard.html:127
+#: templates/missions/missionary_dashboard.html:249
 msgid "Request this field"
 msgstr "Solicitar este campo"
 
-#: templates/missions/missionary_dashboard.html:133
+#: templates/missions/missionary_dashboard.html:255
 msgid ""
 "No fields available at the moment. You are already linked to or have pending "
 "requests for all registered fields."
-msgstr "Nenhum campo disponível no momento. Você já está vinculado ou tem solicitação pendente para todos os campos cadastrados."
+msgstr ""
+"Nenhum campo disponível no momento. Você já está vinculado ou tem "
+"solicitação pendente para todos os campos cadastrados."
 
-#: templates/missions/missionary_detail.html:15
+#: templates/missions/missionary_detail.html:22
 msgid "Back to missionaries"
 msgstr "Voltar para missionários"
 
 #: templates/missions/missionary_detail.html:73
-msgid "Mission Field Locations"
-msgstr "Localidades dos Campos Missionários"
+msgid "Adopt this Missionary"
+msgstr "Adotar este Missionário"
+
+#: templates/missions/missionary_detail.html:93
+msgid "Sign in or register as an investor to support this missionary."
+msgstr "Entre ou cadastre-se como investidor para apoiar este missionário."
 
 #: templates/missions/missionary_list.html:10
 msgid "Meet the missionaries taking the Gospel to the fields"
 msgstr "Conheça os missionários que levam o Evangelho aos campos"
 
-#: templates/missions/missionary_list.html:46
+#: templates/missions/missionary_list.html:23
+msgid "Name or city..."
+msgstr "Nome ou cidade..."
+
+#: templates/missions/missionary_list.html:38
+msgid "All fields"
+msgstr "Todos os campos"
+
+#: templates/missions/missionary_profile_edit.html:4
+#: templates/missions/missionary_profile_edit.html:11
+msgid "Edit Missionary Profile"
+msgstr "Editar Perfil do Missionário"
+
+#: templates/missions/partials/missionary_grid.html:33
+msgid "Pagination"
+msgstr "Paginação"
+
+#: templates/missions/partials/missionary_grid.html:58
 msgid "No missionaries registered yet."
 msgstr "Nenhum missionário cadastrado ainda."
 
-#: templates/missions/missionary_list.html:47
+#: templates/missions/partials/missionary_grid.html:59
 msgid "New missionaries will be added soon."
 msgstr "Em breve novos missionários serão adicionados."
 
@@ -1127,33 +2086,17 @@ msgstr "Mensagem enviada com sucesso! Entraremos em contato em breve."
 msgid "Send your message"
 msgstr "Envie sua mensagem"
 
-#: templates/pages/contact.html:68
+#: templates/pages/contact.html:72
 msgid "Send Message"
 msgstr "Enviar Mensagem"
 
-#: templates/pages/contact.html:74
+#: templates/pages/contact.html:78
 msgid "Contact Information"
 msgstr "Informações de Contato"
 
-#: templates/pages/contact.html:85
-msgid "Address"
-msgstr "Endereço"
-
-#: templates/pages/contact.html:89
-msgid "Brazil"
-msgstr "Brasil"
-
-#: templates/pages/contact.html:124
+#: templates/pages/contact.html:145
 msgid "Office Hours"
 msgstr "Horário de Atendimento"
-
-#: templates/pages/contact.html:126
-msgid "Monday to Friday: 8:00 AM to 6:00 PM"
-msgstr "Segunda a Sexta: 8h às 18h"
-
-#: templates/pages/contact.html:127
-msgid "Saturday: 8:00 AM to 12:00 PM"
-msgstr "Sábado: 8h às 12h"
 
 #: templates/pages/faq.html:11
 msgid "Find answers to the most common questions about AMAE"
@@ -1167,7 +2110,31 @@ msgstr "Nenhuma pergunta cadastrada ainda."
 msgid "We will add content here soon."
 msgstr "Em breve adicionaremos conteúdo aqui."
 
-#: templates/pages/page_detail.html:17
+#: templates/pages/page_detail.html:20
+msgid "Live Platform Data"
+msgstr "Dados em Tempo Real"
+
+#: templates/pages/page_detail.html:21
+msgid "Transparency Indicators"
+msgstr "Indicadores de Transparência"
+
+#: templates/pages/page_detail.html:43
+msgid "Financial Overview"
+msgstr "Resumo Financeiro"
+
+#: templates/pages/page_detail.html:46
+msgid "Total Income"
+msgstr "Total de Receitas"
+
+#: templates/pages/page_detail.html:50
+msgid "Total Investments (Expenses)"
+msgstr "Total de Investimentos (Despesas)"
+
+#: templates/pages/page_detail.html:60
+msgid "Investments by Category"
+msgstr "Investimentos por Categoria"
+
+#: templates/pages/page_detail.html:75
 msgid "Last updated"
 msgstr "Última atualização"
 
@@ -1186,3 +2153,24 @@ msgstr "Nenhum testemunho cadastrado ainda."
 #: templates/pages/testimonials.html:43
 msgid "We will share stories from the fields soon."
 msgstr "Em breve compartilharemos histórias dos campos."
+
+#~ msgid "Partners who invest in missionary work"
+#~ msgstr "Parceiros que investem na obra missionária"
+
+#, python-format
+#~ msgid "%(counter)s adoption"
+#~ msgid_plural "%(counter)s adoptions"
+#~ msgstr[0] "%(counter)s adoção"
+#~ msgstr[1] "%(counter)s adoções"
+
+#~ msgid "No investors registered yet."
+#~ msgstr "Nenhum investidor cadastrado ainda."
+
+#~ msgid "Brazil"
+#~ msgstr "Brasil"
+
+#~ msgid "Monday to Friday: 8:00 AM to 6:00 PM"
+#~ msgstr "Segunda a Sexta: 8h às 18h"
+
+#~ msgid "Saturday: 8:00 AM to 12:00 PM"
+#~ msgstr "Sábado: 8h às 12h"

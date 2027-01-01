@@ -1,0 +1,78 @@
+{% extends "base.html" %}
+{% load i18n %}
+
+{% block title %}{% trans "Edit Missionary Profile" %} - AMAE{% endblock %}
+
+{% block content %}
+<div class="max-w-2xl mx-auto">
+    <div class="card-devotional p-8">
+        <div class="mb-6">
+            <a href="{% url 'missionary_dashboard' %}" class="text-accent hover:text-accent-hover text-sm">&larr; {% trans "Back to Dashboard" %}</a>
+            <h1 class="text-h2 font-display font-semibold text-ink mt-2">{% trans "Edit Missionary Profile" %}</h1>
+        </div>
+
+        <form method="post" enctype="multipart/form-data" class="space-y-5">
+            {% csrf_token %}
+            {% if form.errors %}
+            <div class="alert alert-error">
+                {% for field in form %}
+                    {% for error in field.errors %}<p>{{ field.label }}: {{ error }}</p>{% endfor %}
+                {% endfor %}
+                {% for error in form.non_field_errors %}<p>{{ error }}</p>{% endfor %}
+            </div>
+            {% endif %}
+
+            <div>
+                <label for="id_name" class="label">{{ form.name.label }}</label>
+                {{ form.name }}
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div>
+                    <label for="id_city" class="label">{{ form.city.label }}</label>
+                    {{ form.city }}
+                </div>
+                <div>
+                    <label for="id_state" class="label">{{ form.state.label }}</label>
+                    {{ form.state }}
+                </div>
+            </div>
+
+            <div>
+                <label for="id_description" class="label">{{ form.description.label }}</label>
+                {{ form.description }}
+            </div>
+
+            <div>
+                <label for="id_photo" class="label">{{ form.photo.label }}</label>
+                {% if missionary.photo %}
+                <img src="{{ missionary.photo.url }}" alt="{{ missionary.name }}" class="w-24 h-24 rounded-lg object-cover mb-2 border border-border">
+                {% endif %}
+                {{ form.photo }}
+            </div>
+
+            <div class="flex items-start gap-3 pt-2">
+                {{ form.is_public }}
+                <div>
+                    <label for="id_is_public" class="text-sm font-medium text-ink">{{ form.is_public.label }}</label>
+                    <p class="text-xs text-ink-4">{{ form.is_public.help_text }}</p>
+                </div>
+            </div>
+
+            <div class="flex gap-3 pt-4">
+                <button type="submit" class="btn-gold">{% trans "Save changes" %}</button>
+                <a href="{% url 'missionary_dashboard' %}" class="btn-ghost">{% trans "Cancel" %}</a>
+            </div>
+        </form>
+
+        <div class="mt-8 pt-6 border-t border-border">
+            <h2 class="font-display text-lg font-semibold text-ink mb-2">{% trans "Privacy & Data (LGPD)" %}</h2>
+            <p class="text-xs text-ink-4 mb-4">{% trans "Download a copy of your account data or permanently remove your login account." %}</p>
+            <div class="flex flex-wrap gap-3">
+                <a href="{% url 'export_my_data' %}" class="btn-ghost !py-2 !px-4 text-sm">{% trans "Export my data (JSON)" %}</a>
+                <a href="{% url 'delete_account' %}" class="btn-outline !py-2 !px-4 text-sm">{% trans "Delete my account" %}</a>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

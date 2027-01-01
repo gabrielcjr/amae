@@ -14,6 +14,8 @@ import sys
 from pathlib import Path
 
 import environ
+from django.core.exceptions import ImproperlyConfigured
+from django.utils.csp import CSP
 
 # Build paths inside the project like this: BASE_DIR / 'subdir'.
 BASE_DIR = Path(__file__).resolve().parent.parent
@@ -27,9 +29,24 @@ environ.Env.read_env(BASE_DIR / ".env")
 # Quick-start development settings - unsuitable for production
 # See https://docs.djangoproject.com/en/6.0/howto/deployment/checklist/
 
-SECRET_KEY = env("SECRET_KEY", default="django-insecure-build-placeholder-key")
+IS_TESTING = "pytest" in sys.modules or any("pytest" in arg for arg in sys.argv)
+IS_BUILD_COMMAND = any(cmd in sys.argv for cmd in ("collectstatic", "compilemessages"))
 
 DEBUG = env("DEBUG", default=False)
+
+_INSECURE_SECRET_KEYS = {
+    "",
+    "django-insecure-build-placeholder-key",
+    "change-me-to-a-secure-random-secret-key",
+}
+SECRET_KEY = env("SECRET_KEY", default="")
+if not SECRET_KEY or SECRET_KEY in _INSECURE_SECRET_KEYS:
+    if DEBUG or IS_TESTING or IS_BUILD_COMMAND:
+        SECRET_KEY = SECRET_KEY or "django-insecure-dev-placeholder-key"
+    else:
+        raise ImproperlyConfigured(
+            "SECRET_KEY must be set to a secure random value when DEBUG=False."
+        )
 
 ALLOWED_HOSTS = env.list("ALLOWED_HOSTS", default=["localhost", "127.0.0.1"])
 
@@ -55,6 +72,7 @@ INSTALLED_APPS = [
     "django.contrib.sessions",
     "django.contrib.messages",
     "django.contrib.staticfiles",
+    "django.contrib.sitemaps",
     # Third-party
     "django_htmx",
     # Project apps
@@ -75,6 +93,7 @@ MIDDLEWARE = [
     "amae.middleware.rate_limit.RateLimitMiddleware",
     "django.contrib.messages.middleware.MessageMiddleware",
     "django.middleware.clickjacking.XFrameOptionsMiddleware",
+    "django.middleware.csp.ContentSecurityPolicyMiddleware",
     "django_htmx.middleware.HtmxMiddleware",
 ]
 
@@ -111,12 +130,13 @@ DATABASES = {
         "PASSWORD": env("POSTGRES_PASSWORD", default=""),
         "HOST": env("POSTGRES_HOST", default="localhost"),
         "PORT": env("POSTGRES_PORT", default="5432"),
+        "CONN_MAX_AGE": 0 if IS_TESTING else env.int("DB_CONN_MAX_AGE", default=60),
+        "CONN_HEALTH_CHECKS": True,
     }
 }
 
 
 # Cache configuration for Rate Limiter and Application Caching
-IS_TESTING = "pytest" in sys.modules or any("pytest" in arg for arg in sys.argv)
 REDIS_URL = env("REDIS_URL", default="")
 
 
@@ -138,9 +158,19 @@ else:
 
 # Rate Limiting Settings
 RATELIMIT_ENABLE = env.bool("RATELIMIT_ENABLE", default=True)
-RATELIMIT_PUBLIC_TIER = env("RATELIMIT_PUBLIC_TIER", default="100/m")
-RATELIMIT_AUTH_TIER = env("RATELIMIT_AUTH_TIER", default="30/m")
-RATELIMIT_STRICT_TIER = env("RATELIMIT_STRICT_TIER", default="5/m")
+RATELIMIT_GLOBAL_RATE = env(
+    "RATELIMIT_GLOBAL_RATE",
+    default=env("RATELIMIT_PUBLIC_TIER", default="100/m"),
+)
+RATELIMIT_AUTH_RATE = env(
+    "RATELIMIT_AUTH_RATE",
+    default=env("RATELIMIT_AUTH_TIER", default="10/m"),
+)
+RATELIMIT_STRICT_RATE = env(
+    "RATELIMIT_STRICT_RATE",
+    default=env("RATELIMIT_STRICT_TIER", default="5/m"),
+)
+RATELIMIT_TRUSTED_PROXIES = env.int("RATELIMIT_TRUSTED_PROXIES", default=1)
 
 
 # Password validation
@@ -188,9 +218,20 @@ STATIC_URL = "/static/"
 STATICFILES_DIRS = [BASE_DIR / "static"]
 STATIC_ROOT = BASE_DIR / "staticfiles"
 
+if not DEBUG and not IS_TESTING:
+    STORAGES = {
+        "default": {
+            "BACKEND": "django.core.files.storage.FileSystemStorage",
+        },
+        "staticfiles": {
+            "BACKEND": "whitenoise.storage.CompressedManifestStaticFilesStorage",
+        },
+    }
+
 # Media files (user uploads)
-MEDIA_URL = "media/"
+MEDIA_URL = "/media/"
 MEDIA_ROOT = BASE_DIR / "media"
+SERVE_MEDIA = env.bool("SERVE_MEDIA", default=True)
 
 # Default primary key field type
 # https://docs.djangoproject.com/en/6.0/ref/settings/#default-auto-field
@@ -205,10 +246,92 @@ LOGIN_URL = "login"
 LOGIN_REDIRECT_URL = "dashboard_redirect"
 LOGOUT_REDIRECT_URL = "home"
 
+# Email & Notifications
+EMAIL_BACKEND = env(
+    "EMAIL_BACKEND",
+    default=(
+        "django.core.mail.backends.console.EmailBackend"
+        if (DEBUG or IS_TESTING)
+        else "django.core.mail.backends.smtp.EmailBackend"
+    ),
+)
+EMAIL_HOST = env("EMAIL_HOST", default="localhost")
+EMAIL_PORT = env.int("EMAIL_PORT", default=587)
+EMAIL_HOST_USER = env("EMAIL_HOST_USER", default="")
+EMAIL_HOST_PASSWORD = env("EMAIL_HOST_PASSWORD", default="")
+EMAIL_USE_TLS = env.bool("EMAIL_USE_TLS", default=True)
+DEFAULT_FROM_EMAIL = env("DEFAULT_FROM_EMAIL", default="noreply@amae.org.br")
+ADMIN_NOTIFICATION_EMAILS = env.list("ADMIN_NOTIFICATION_EMAILS", default=[])
+
+# Security Hardening & Upload Limits
+SESSION_COOKIE_HTTPONLY = True
+SESSION_COOKIE_SAMESITE = "Lax"
+CSRF_COOKIE_HTTPONLY = True
+CSRF_COOKIE_SAMESITE = "Lax"
+SECURE_REFERRER_POLICY = "strict-origin-when-cross-origin"
+DATA_UPLOAD_MAX_MEMORY_SIZE = 6 * 1024 * 1024  # 6 MB
+FILE_UPLOAD_MAX_MEMORY_SIZE = 6 * 1024 * 1024  # 6 MB
+
+SECURE_CSP = {
+    "default-src": [CSP.SELF],
+    "script-src": [
+        CSP.SELF,
+        CSP.UNSAFE_INLINE,
+        "https://maps.googleapis.com",
+        "https://unpkg.com",
+    ],
+    "style-src": [
+        CSP.SELF,
+        CSP.UNSAFE_INLINE,
+        "https://fonts.googleapis.com",
+        "https://unpkg.com",
+    ],
+    "font-src": [CSP.SELF, "https://fonts.gstatic.com"],
+    "img-src": [CSP.SELF, "data:", "https:"],
+    "connect-src": [CSP.SELF, "https://maps.googleapis.com"],
+    "frame-ancestors": [CSP.NONE],
+    "object-src": [CSP.NONE],
+    "base-uri": [CSP.SELF],
+}
+
+# Structured stdout logging for Docker / Kubernetes
+LOG_LEVEL = env("LOG_LEVEL", default="INFO")
+LOGGING = {
+    "version": 1,
+    "disable_existing_loggers": False,
+    "formatters": {
+        "standard": {
+            "format": "[%(asctime)s] %(levelname)s %(name)s: %(message)s",
+        },
+    },
+    "handlers": {
+        "console": {
+            "class": "logging.StreamHandler",
+            "formatter": "standard",
+        },
+    },
+    "root": {
+        "handlers": ["console"],
+        "level": LOG_LEVEL,
+    },
+    "loggers": {
+        "django.request": {
+            "handlers": ["console"],
+            "level": "WARNING",
+            "propagate": False,
+        },
+        "django.security": {
+            "handlers": ["console"],
+            "level": "WARNING",
+            "propagate": False,
+        },
+    },
+}
+
 # Security Hardening (Production)
 if not DEBUG and not IS_TESTING:
-    SECURE_PROXY_SSL_HEADER = ("HTTP_X_FORWARDED_PROTO", "https")
     SECURE_SSL_REDIRECT = env.bool("SECURE_SSL_REDIRECT", default=True)
+    SECURE_REDIRECT_EXEMPT = [r"^healthz/$"]
     SESSION_COOKIE_SECURE = env.bool("SESSION_COOKIE_SECURE", default=True)
     CSRF_COOKIE_SECURE = env.bool("CSRF_COOKIE_SECURE", default=True)
     SECURE_HSTS_SECONDS = env.int("SECURE_HSTS_SECONDS", default=31536000)

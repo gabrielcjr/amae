@@ -4,47 +4,52 @@
 {% block title %}{% trans "Missionaries" %} - AMAE{% endblock %}
 
 {% block content %}
-<div class="-mx-4 sm:-mx-6 lg:-mx-8 -mt-8 mb-10">
+<div class="-mx-4 sm:-mx-6 lg:-mx-8 -mt-8 mb-8">
     <div class="section-header">
         <h1>{% trans "Missionaries" %}</h1>
         <p>{% trans "Meet the missionaries taking the Gospel to the fields" %}</p>
     </div>
 </div>
 
-{% if missionaries %}
-<div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-    {% for missionary in missionaries %}
-    <a href="{% url 'missionary_detail' missionary.pk %}" class="card-devotional overflow-hidden animate-card-entrance stagger-{{ forloop.counter }}">
-        {% if missionary.photo %}
-        <img src="{{ missionary.photo.url }}" alt="{{ missionary.name }}" class="w-full h-48 object-cover rounded-t-lg">
-        {% else %}
-        <div class="w-full h-48 bg-paper-2 rounded-t-lg flex items-center justify-center">
-            <svg class="w-16 h-16 text-ink-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="1.5">
-                <path stroke-linecap="round" stroke-linejoin="round" d="M15.75 6a3.75 3.75 0 1 1-7.5 0 3.75 3.75 0 0 1 7.5 0ZM4.501 20.118a7.5 7.5 0 0 1 14.998 0A17.933 17.933 0 0 1 12 21.75c-2.676 0-5.216-.584-7.499-1.632Z" />
-            </svg>
-        </div>
+<form method="get"
+      hx-get="{% url 'missionary_list' %}"
+      hx-target="#missionary-results"
+      hx-trigger="submit, change from:select"
+      hx-push-url="true"
+      class="card-devotional p-4 mb-8 grid grid-cols-1 md:grid-cols-4 gap-4 items-end">
+    <div>
+        <label for="filter-q" class="label">{% trans "Search" %}</label>
+        <input type="search" id="filter-q" name="q" value="{{ query }}"
+               placeholder="{% trans 'Name or city...' %}"
+               class="input-devotional text-sm">
+    </div>
+    <div>
+        <label for="filter-state" class="label">{% trans "State" %}</label>
+        <select id="filter-state" name="state" class="input-devotional text-sm">
+            <option value="">{% trans "All states" %}</option>
+            {% for code, label in states %}
+            <option value="{{ code }}" {% if selected_state == code %}selected{% endif %}>{{ label }}</option>
+            {% endfor %}
+        </select>
+    </div>
+    <div>
+        <label for="filter-field" class="label">{% trans "Mission Field" %}</label>
+        <select id="filter-field" name="field" class="input-devotional text-sm">
+            <option value="">{% trans "All fields" %}</option>
+            {% for f in mission_fields %}
+            <option value="{{ f.pk }}" {% if selected_field == f.pk|stringformat:"s" %}selected{% endif %}>{{ f.name }}</option>
+            {% endfor %}
+        </select>
+    </div>
+    <div class="flex gap-2">
+        <button type="submit" class="btn-gold flex-1 !py-2.5 text-sm">{% trans "Filter" %}</button>
+        {% if query or selected_state or selected_field %}
+        <a href="{% url 'missionary_list' %}" class="btn-ghost !py-2.5 text-sm">{% trans "Clear" %}</a>
         {% endif %}
-        <div class="p-5">
-            <h2 class="font-display text-h3 font-semibold text-ink">{{ missionary.name }}</h2>
-            <p class="text-sm text-ink-4">{{ missionary.city }}{% if missionary.city and missionary.state %}, {% endif %}{{ missionary.state }}</p>
-            {% if missionary.mission_fields.exists %}
-            <div class="mt-3 flex flex-wrap gap-1">
-                {% for field in missionary.mission_fields.all %}
-                <span class="badge badge-accent">{{ field.name }}</span>
-                {% endfor %}
-            </div>
-            {% endif %}
-        </div>
-    </a>
-    {% endfor %}
+    </div>
+</form>
+
+<div id="missionary-results">
+    {% include "missions/partials/missionary_grid.html" %}
 </div>
-{% else %}
-<div class="text-center py-16">
-    <svg class="w-16 h-16 text-ink-4 mx-auto mb-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="1.5">
-        <path stroke-linecap="round" stroke-linejoin="round" d="M15.75 6a3.75 3.75 0 1 1-7.5 0 3.75 3.75 0 0 1 7.5 0ZM4.501 20.118a7.5 7.5 0 0 1 14.998 0A17.933 17.933 0 0 1 12 21.75c-2.676 0-5.216-.584-7.499-1.632Z" />
-    </svg>
-    <p class="text-ink-3 text-lg">{% trans "No missionaries registered yet." %}</p>
-    <p class="text-ink-4 text-sm mt-1">{% trans "New missionaries will be added soon." %}</p>
-</div>
-{% endif %}
 {% endblock %}

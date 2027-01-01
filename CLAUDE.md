@@ -4,15 +4,15 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Project
 
-AMAE (Agencia Missionaria de Apoio Estrategico) - a Django platform connecting investors with missionaries in Brazil. Server-side rendered with Django Templates, Tailwind CSS 4, and HTMX. All UI text is in Brazilian Portuguese.
+AMAE (Agência Missionária de Apoio Estratégico / Amparo aos Excluídos) - a Django platform connecting investors with missionaries in Brazil and abroad. Server-side rendered with Django Templates, Tailwind CSS 4, and HTMX 2. Bilingual UI (English default + Brazilian Portuguese via Django i18n).
 
 ## Tech Stack
 
-- Python 3.14 (pyenv) + Django 6.1.2 + PostgreSQL 18
-- Tailwind CSS 4 (`@tailwindcss/cli`) + HTMX 2
+- Python 3.15 (prod) / 3.14+ + Django 6.1.4 + PostgreSQL 18 + Redis 8
+- Tailwind CSS 4 (`@tailwindcss/cli`) + HTMX 2 (bundled locally via `django-htmx`)
 - pytest + pytest-django + pytest-xdist for testing
 - Linting: flake8, black (line-length 88), isort (black profile)
-- PDF generation: reportlab
+- PDF generation: reportlab + Pillow (EXIF-stripped image uploads)
 
 ## Common Commands
 
@@ -54,10 +54,10 @@ python manage.py migrate
 
 ### Django Apps
 
-- **missions** - Core domain: `MissionField`, `Location`, `Missionary`, `Investor`, `Adoption`. Public views for listing missionaries, mission field map (Google Maps), investor/missionary detail pages.
-- **finance** - `FinancialCategory`, `Transaction`. Admin-only with custom views for receipts (PDF), financial reports (HTML + PDF). All finance management happens through Django Admin.
-- **pages** - CMS-like content: `Page`, `FAQ`, `Testimonial`, `SiteImage`, `ContactMessage`. Provides a `site_images` context processor for global template access.
-- **accounts** - Registration (investor/missionary) and auth (login/logout via Django's built-in views).
+- **missions** - Core domain: `MissionField`, `Location`, `Missionary`, `Investor`, `Adoption`, `MissionFieldRequest`, `FieldUpdate`. Public views for listing/filtering missionaries (HTMX), mission field map (Google Maps + Leaflet/OSM fallback), mission field & missionary detail pages, and authenticated missionary/investor dashboards (profile editing, updates, receipts, adoption management).
+- **finance** - `FinancialCategory`, `Transaction`. Admin ledger with PDF receipts, HTML/PDF reports, CSV export, and monthly adoption reconciliation.
+- **pages** - CMS content: `Page`, `FAQ`, `Testimonial`, `SiteImage`, `ContactMessage`, `OrganizationSettings` (singleton). Provides cached `site_images` and `org_settings` context processor and live Transparency indicators.
+- **accounts** - Registration (investor/missionary), case-insensitive email login, email verification, password reset/change, and LGPD self-service data export/account deletion.
 
 ### Key Domain Relationships
 
@@ -94,9 +94,10 @@ Located in `fixtures/` directory. Loaded in dependency order by `python manage.p
 
 - PostgreSQL 18 volume mount: `/var/lib/postgresql/data`
 - Docker container name: `amae_db`
-- `.env` file holds DB credentials, SECRET_KEY, GOOGLE_MAPS_API_KEY
-- WhiteNoise middleware serves static files
-- Locale: `pt-br`, timezone: `America/Sao_Paulo`
+- `.env` file holds DB credentials, SECRET_KEY, GOOGLE_MAPS_API_KEY, Redis, and SMTP settings
+- WhiteNoise middleware serves static files (`CompressedManifestStaticFilesStorage` in production)
+- Bilingual i18n (`en` default, `pt-br` compiled in `locale/pt_BR/`), timezone: `America/Sao_Paulo`
+- Healthcheck endpoint: `/healthz/` (and `/healthz/?ready=1` for DB readiness); SEO: `/robots.txt` and `/sitemap.xml`
 
 ## Code Style
 
@@ -104,5 +105,5 @@ Located in `fixtures/` directory. Loaded in dependency order by `python manage.p
 - Use Black formatting (88 char line length)
 - isort with black profile
 - Migrations, `apps.py`, `.venv`, and `static` are excluded from linting
-- Model verbose names and help text are in Portuguese
-- URL paths use Portuguese slugs (e.g., `/campos-missionarios/`, `/missionarios/`, `/investidores/`)
+- Model verbose names and help text use `gettext_lazy` (English source with `pt_BR` translations in `locale/pt_BR/LC_MESSAGES/django.po`)
+- URL paths use English slugs (e.g., `/mission-fields/`, `/missionaries/`, `/investors/`, `/dashboard/`)

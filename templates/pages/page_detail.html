@@ -13,6 +13,64 @@
             <div class="text-ink-3 text-lg leading-relaxed space-y-4">
                 {{ page.content|linebreaks }}
             </div>
+
+            {% if transparency_stats %}
+            <div class="mt-10 pt-8 border-t border-border space-y-8">
+                <div>
+                    <p class="eyebrow">{% trans "Live Platform Data" %}</p>
+                    <h2 class="font-display text-h2 font-semibold text-ink mb-4">{% trans "Transparency Indicators" %}</h2>
+                    <div class="grid grid-cols-2 sm:grid-cols-4 gap-4">
+                        <div class="bg-paper-2 rounded-lg p-4 border border-border text-center">
+                            <p class="text-3xl font-display font-semibold text-accent tabular-nums">{{ transparency_stats.fields_total }}</p>
+                            <p class="text-xs text-ink-3 mt-1">{% trans "Mission Fields" %}</p>
+                        </div>
+                        <div class="bg-paper-2 rounded-lg p-4 border border-border text-center">
+                            <p class="text-3xl font-display font-semibold text-success tabular-nums">{{ transparency_stats.fields_assisted }}</p>
+                            <p class="text-xs text-ink-3 mt-1">{% trans "Assisted" %}</p>
+                        </div>
+                        <div class="bg-paper-2 rounded-lg p-4 border border-border text-center">
+                            <p class="text-3xl font-display font-semibold text-ink tabular-nums">{{ transparency_stats.missionaries_count }}</p>
+                            <p class="text-xs text-ink-3 mt-1">{% trans "Missionaries" %}</p>
+                        </div>
+                        <div class="bg-paper-2 rounded-lg p-4 border border-border text-center">
+                            <p class="text-3xl font-display font-semibold text-ink tabular-nums">{{ transparency_stats.active_adoptions_count }}</p>
+                            <p class="text-xs text-ink-3 mt-1">{% trans "Active Adoptions" %}</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div>
+                    <h3 class="font-display text-h3 font-semibold text-ink mb-4">{% trans "Financial Overview" %}</h3>
+                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 mb-6">
+                        <div class="bg-paper-2 rounded-lg p-4 border border-border">
+                            <p class="text-xs uppercase font-semibold text-ink-4">{% trans "Total Income" %}</p>
+                            <p class="text-2xl font-display font-semibold text-success mt-1 tabular-nums">{{ transparency_stats.total_income }}</p>
+                        </div>
+                        <div class="bg-paper-2 rounded-lg p-4 border border-border">
+                            <p class="text-xs uppercase font-semibold text-ink-4">{% trans "Total Investments (Expenses)" %}</p>
+                            <p class="text-2xl font-display font-semibold text-accent mt-1 tabular-nums">{{ transparency_stats.total_expense }}</p>
+                        </div>
+                        <div class="bg-paper-2 rounded-lg p-4 border border-border">
+                            <p class="text-xs uppercase font-semibold text-ink-4">{% trans "Balance" %}</p>
+                            <p class="text-2xl font-display font-semibold text-ink mt-1 tabular-nums">{{ transparency_stats.balance }}</p>
+                        </div>
+                    </div>
+
+                    {% if transparency_stats.expense_by_category %}
+                    <h4 class="font-display text-lg font-semibold text-ink mb-3">{% trans "Investments by Category" %}</h4>
+                    <ul class="divide-y divide-border border border-border rounded-lg bg-surface">
+                        {% for item in transparency_stats.expense_by_category %}
+                        <li class="flex items-center justify-between px-4 py-3 text-sm">
+                            <span class="text-ink-2 font-medium">{{ item.name }}</span>
+                            <span class="font-semibold text-ink tabular-nums">{{ item.total }}</span>
+                        </li>
+                        {% endfor %}
+                    </ul>
+                    {% endif %}
+                </div>
+            </div>
+            {% endif %}
+
             <div class="mt-10 pt-6 border-t border-border flex items-center justify-between text-sm text-ink-4">
                 <span>{% trans "Last updated" %}: {{ page.updated_at|date:"d/m/Y" }}</span>
                 <a href="{% url 'home' %}" class="text-accent hover:text-accent-hover font-medium transition-colors">{% trans "Back to home" %}</a>

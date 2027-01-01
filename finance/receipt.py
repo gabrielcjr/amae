@@ -71,13 +71,21 @@ _HUNDREDS = [
 
 
 def _int_to_words(number):
-    """Convert integer 0-999999 to Portuguese words."""
+    """Convert integer 0-999999999 to Portuguese words."""
+    if number < 0:
+        raise ValueError("Number cannot be negative.")
     if number == 0:
         return "zero"
-    if number == 100:
-        return "cem"
 
     parts = []
+    if number >= 1_000_000:
+        millions = number // 1_000_000
+        number %= 1_000_000
+        if millions == 1:
+            parts.append("um milhão")
+        else:
+            parts.append(f"{_int_to_words(millions)} milhões")
+
     if number >= 1000:
         thousands = number // 1000
         number %= 1000
@@ -86,7 +94,10 @@ def _int_to_words(number):
         else:
             parts.append(f"{_int_to_words(thousands)} mil")
 
-    if number >= 100:
+    if number == 100:
+        parts.append("cem")
+        number = 0
+    elif number > 100:
         parts.append(_HUNDREDS[number // 100])
         number %= 100
 
@@ -101,7 +112,10 @@ def _int_to_words(number):
 
 
 def amount_to_words(amount):
-    """Convert a Decimal amount to Portuguese currency words."""
+    """Convert a non-negative Decimal amount to Portuguese currency words."""
+    if amount < 0:
+        raise ValueError("Amount cannot be negative.")
+
     reais = int(amount)
     centavos = int(round((amount - reais) * 100))
 
@@ -109,7 +123,11 @@ def amount_to_words(amount):
     if reais > 0:
         word = _int_to_words(reais)
         word = word[0].upper() + word[1:]
-        parts.append(f'{word} {"real" if reais == 1 else "reais"}')
+        if reais >= 1_000_000 and reais % 1_000_000 == 0:
+            unit = "de reais"
+        else:
+            unit = "real" if reais == 1 else "reais"
+        parts.append(f"{word} {unit}")
 
     if centavos > 0:
         word = _int_to_words(centavos)
@@ -124,25 +142,36 @@ def format_brl(value):
     return f"R$ {value:,.2f}".replace(",", "X").replace(".", ",").replace("X", ".")
 
 
-def _draw_header(pdf_canvas, center, cursor_y, left_margin, right_margin):
+def _get_org_settings():
+    from pages.models import OrganizationSettings
+
+    return OrganizationSettings.load()
+
+
+def _draw_header(pdf_canvas, center, cursor_y, left_margin, right_margin, org):
     pdf_canvas.setFont("Helvetica-Bold", 13)
-    pdf_canvas.drawCentredString(
-        center, cursor_y, "AGÊNCIA MISSIONÁRIA DE AMPARO AOS EXCLUÍDOS"
-    )
+    pdf_canvas.drawCentredString(center, cursor_y, org.name.upper())
     cursor_y -= 0.6 * cm
 
     pdf_canvas.setFont("Helvetica", 9)
-    pdf_canvas.drawCentredString(
-        center,
-        cursor_y,
-        "CNPJ: 55.934.659/0001-07   |   PIX: 55.934.659/0001-07",
-    )
-    cursor_y -= 0.45 * cm
-    pdf_canvas.drawCentredString(
-        center,
-        cursor_y,
-        "AG. 3128-3   |   C/C. 109.277-4   |   Banco do Brasil",
-    )
+    cnpj_parts = []
+    if org.cnpj:
+        cnpj_parts.append(f"CNPJ: {org.cnpj}")
+    if org.pix_key:
+        cnpj_parts.append(f"PIX: {org.pix_key}")
+    if cnpj_parts:
+        pdf_canvas.drawCentredString(center, cursor_y, "   |   ".join(cnpj_parts))
+        cursor_y -= 0.45 * cm
+
+    bank_parts = []
+    if org.bank_agency:
+        bank_parts.append(f"AG. {org.bank_agency}")
+    if org.bank_account:
+        bank_parts.append(f"C/C. {org.bank_account}")
+    if org.bank_name:
+        bank_parts.append(org.bank_name)
+    if bank_parts:
+        pdf_canvas.drawCentredString(center, cursor_y, "   |   ".join(bank_parts))
     cursor_y -= 0.8 * cm
 
     pdf_canvas.setLineWidth(0.8)
@@ -152,7 +181,7 @@ def _draw_header(pdf_canvas, center, cursor_y, left_margin, right_margin):
     return cursor_y
 
 
-def _draw_body(pdf_canvas, transaction, cursor_y, left_margin, right_margin):
+def _draw_body(pdf_canvas, transaction, cursor_y, left_margin, right_margin, org):
     content_width = right_margin - left_margin
 
     receipt_no = f"R{transaction.pk:05d}"
@@ -166,7 +195,8 @@ def _draw_body(pdf_canvas, transaction, cursor_y, left_margin, right_margin):
     words = amount_to_words(transaction.amount)
     investor = transaction.adoption.investor.name if transaction.adoption else None
 
-    body = f"Eu, Antônio Delson C. de Jesus, recebi {formatted} ({words})"
+    signer = org.president_name or org.short_name
+    body = f"Eu, {signer}, recebi {formatted} ({words})"
     if investor:
         body += f" do irmão {investor}"
     body += " como oferta para Missões e Evangelismo desta agência"
@@ -183,12 +213,15 @@ def _draw_body(pdf_canvas, transaction, cursor_y, left_margin, right_margin):
     return cursor_y
 
 
-def _draw_date_and_signature(pdf_canvas, transaction, cursor_y, center, right_margin):
+def _draw_date_and_signature(
+    pdf_canvas, transaction, cursor_y, center, right_margin, org
+):
     cursor_y -= 1.5 * cm
 
     transaction_date = transaction.date
+    city_prefix = f"{org.receipt_city}, " if org.receipt_city else ""
     date_str = (
-        f"FSA, {transaction_date.day:02d} de "
+        f"{city_prefix}{transaction_date.day:02d} de "
         f"{MONTHS_PT[transaction_date.month]} de {transaction_date.year}"
     )
     pdf_canvas.drawRightString(right_margin, cursor_y, date_str)
@@ -198,13 +231,14 @@ def _draw_date_and_signature(pdf_canvas, transaction, cursor_y, center, right_ma
     pdf_canvas.line(center - 4 * cm, cursor_y, center + 4 * cm, cursor_y)
     cursor_y -= 0.5 * cm
     pdf_canvas.setFont("Helvetica-Bold", 10)
-    pdf_canvas.drawCentredString(center, cursor_y, "Antônio Delson C. de Jesus")
+    pdf_canvas.drawCentredString(center, cursor_y, org.president_name or org.short_name)
     cursor_y -= 0.45 * cm
     pdf_canvas.setFont("Helvetica", 9)
-    pdf_canvas.drawCentredString(center, cursor_y, "Presidente da AMAE")
+    pdf_canvas.drawCentredString(center, cursor_y, org.president_role)
 
 
 def generate_receipt_pdf(transaction):
+    org = _get_org_settings()
     buffer = io.BytesIO()
     width, height = A4
     pdf_canvas = canvas.Canvas(buffer, pagesize=A4)
@@ -214,9 +248,15 @@ def generate_receipt_pdf(transaction):
     center = width / 2
 
     cursor_y = height - 3 * cm
-    cursor_y = _draw_header(pdf_canvas, center, cursor_y, left_margin, right_margin)
-    cursor_y = _draw_body(pdf_canvas, transaction, cursor_y, left_margin, right_margin)
-    _draw_date_and_signature(pdf_canvas, transaction, cursor_y, center, right_margin)
+    cursor_y = _draw_header(
+        pdf_canvas, center, cursor_y, left_margin, right_margin, org
+    )
+    cursor_y = _draw_body(
+        pdf_canvas, transaction, cursor_y, left_margin, right_margin, org
+    )
+    _draw_date_and_signature(
+        pdf_canvas, transaction, cursor_y, center, right_margin, org
+    )
 
     pdf_canvas.save()
     buffer.seek(0)

@@ -9,7 +9,21 @@ RUN npm ci
 COPY . .
 RUN npm run build:css
 
-# Stage 2: Production Python runtime
+# Stage 2: Build Python wheels
+FROM python:3.15-slim AS py-builder
+
+WORKDIR /wheels
+
+RUN apt-get update && apt-get install -y --no-install-recommends \
+    build-essential \
+    libpq-dev \
+    && rm -rf /var/lib/apt/lists/*
+
+COPY requirements.txt /tmp/requirements.txt
+RUN pip install --no-cache-dir --upgrade pip setuptools wheel \
+    && pip wheel --no-cache-dir --wheel-dir=/wheels -r /tmp/requirements.txt
+
+# Stage 3: Production Python runtime (minimal, without compilers)
 FROM python:3.15-slim
 
 ENV PYTHONDONTWRITEBYTECODE=1 \
@@ -18,21 +32,22 @@ ENV PYTHONDONTWRITEBYTECODE=1 \
 WORKDIR /app
 
 RUN apt-get update && apt-get install -y --no-install-recommends \
-    build-essential \
-    libpq-dev \
+    libpq5 \
     gettext \
     curl \
     && rm -rf /var/lib/apt/lists/*
 
+COPY --from=py-builder /wheels /wheels
 COPY requirements.txt /app/
-RUN pip install --no-cache-dir --upgrade pip setuptools wheel && pip install --no-cache-dir -r requirements.txt
+RUN pip install --no-cache-dir --no-index --find-links=/wheels -r requirements.txt \
+    && rm -rf /wheels
 
 COPY . /app/
 # Copy the compiled Tailwind CSS from stage 1
 COPY --from=css-builder /app/static/css/output.css /app/static/css/output.css
 
 # Collect static files for WhiteNoise
-RUN python manage.py collectstatic --noinput
+RUN mkdir -p /app/media && python manage.py collectstatic --noinput
 
 RUN addgroup --system --gid 1000 appgroup \
     && adduser --system --uid 1000 --gid 1000 appuser \
@@ -45,4 +60,15 @@ EXPOSE 8000
 HEALTHCHECK --interval=30s --timeout=5s --start-period=10s --retries=3 \
     CMD curl -f http://localhost:8000/healthz/ || exit 1
 
-CMD ["gunicorn", "--bind", "0.0.0.0:8000", "--workers", "2", "amae.wsgi:application"]
+CMD [ \
+    "gunicorn", \
+    "--bind", "0.0.0.0:8000", \
+    "--workers", "2", \
+    "--timeout", "60", \
+    "--graceful-timeout", "30", \
+    "--max-requests", "1000", \
+    "--max-requests-jitter", "100", \
+    "--access-logfile", "-", \
+    "--error-logfile", "-", \
+    "amae.wsgi:application" \
+]

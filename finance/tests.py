@@ -473,3 +473,185 @@ class TestTransactionValidation:
             reference_year=2025,
         )
         tx.clean()  # Should not raise
+
+    def test_clean_rejects_non_positive_amount(self, db, category_income):
+        from django.core.exceptions import ValidationError
+
+        tx = Transaction(
+            type=TransactionType.INCOME,
+            category=category_income,
+            description="Negative",
+            amount=Decimal("-50.00"),
+            date=datetime.date(2025, 1, 1),
+            reference_month=1,
+            reference_year=2025,
+        )
+        with pytest.raises(ValidationError) as exc_info:
+            tx.clean()
+        assert "amount" in exc_info.value.error_dict
+
+    def test_clean_rejects_invalid_reference_month(self, db, category_income):
+        from django.core.exceptions import ValidationError
+
+        tx = Transaction(
+            type=TransactionType.INCOME,
+            category=category_income,
+            description="Bad month",
+            amount=Decimal("50.00"),
+            date=datetime.date(2025, 1, 1),
+            reference_month=13,
+            reference_year=2025,
+        )
+        with pytest.raises(ValidationError) as exc_info:
+            tx.clean()
+        assert "reference_month" in exc_info.value.error_dict
+
+
+@pytest.mark.django_db
+class TestFinanceSecurityAndEdgeCases:
+    def test_staff_without_finance_permission_denied(self, client, income_transaction):
+        staff = User.objects.create_user(
+            username="staff_no_fin", password="pass", is_staff=True
+        )
+        client.force_login(staff)
+        assert (
+            client.get(
+                f"/admin/finance/transaction/{income_transaction.pk}/receipt/"
+            ).status_code
+            == 403
+        )
+        assert client.get("/admin/finance/transaction/report/").status_code == 403
+        assert (
+            client.get("/admin/finance/transaction/general-report/").status_code == 403
+        )
+
+    def test_general_report_pdf_escapes_xml_special_chars(self, db, category_expense):
+        Transaction.objects.create(
+            type=TransactionType.EXPENSE,
+            category=category_expense,
+            description="Água & Luz <sede> 100%",
+            amount=Decimal("300.00"),
+            date=datetime.date(2025, 6, 10),
+            reference_month=6,
+            reference_year=2025,
+        )
+        qs = Transaction.objects.all()
+        buf = generate_general_report_pdf(
+            qs, Decimal("300.00"), "Categoria: A & B <teste>"
+        )
+        assert buf.read()[:5] == b"%PDF-"
+
+    def test_resolve_filter_name_handles_non_numeric_pk(self):
+        assert _resolve_filter_name("missions.Investor", "abc", "Investidor") == (
+            "Investidor: #abc"
+        )
+
+    def test_int_to_words_exact_hundreds_and_millions(self):
+        assert _int_to_words(1100) == "mil e cem"
+        assert _int_to_words(2100) == "dois mil e cem"
+        assert _int_to_words(1_000_000) == "um milhão"
+        assert _int_to_words(2_500_000) == "dois milhões e quinhentos mil"
+
+    def test_amount_to_words_millions_and_negative(self):
+        assert amount_to_words(Decimal("1000000.00")) == "Um milhão de reais"
+        assert amount_to_words(Decimal("2000000.50")) == (
+            "Dois milhões de reais e cinquenta centavos"
+        )
+        with pytest.raises(ValueError):
+            amount_to_words(Decimal("-1.00"))
+
+
+@pytest.mark.django_db
+class TestFinanceCsvAndReconciliation:
+    def test_export_csv_returns_utf8_bom_and_sanitizes_formulas(
+        self, client, category_income
+    ):
+        Transaction.objects.create(
+            type=TransactionType.INCOME,
+            category=category_income,
+            description="=CMD|' /C calc'!A0",
+            amount=Decimal("100.00"),
+            date=datetime.date(2025, 6, 15),
+            reference_month=6,
+            reference_year=2025,
+        )
+        superuser = User.objects.create_superuser("admin_csv", "a@b.com", "pass")
+        client.force_login(superuser)
+        resp = client.get("/admin/finance/transaction/export-csv/")
+        assert resp.status_code == 200
+        assert "text/csv" in resp["Content-Type"]
+        body = resp.content.decode("utf-8")
+        assert body.startswith("\ufeff")
+        assert "'=CMD" in body
+
+    def test_export_csv_and_reconciliation_denied_without_permission(self, client):
+        staff = User.objects.create_user(
+            username="staff_csv_denied", password="pass", is_staff=True
+        )
+        client.force_login(staff)
+        assert client.get("/admin/finance/transaction/export-csv/").status_code == 403
+        assert (
+            client.get("/admin/finance/transaction/reconciliation/").status_code == 403
+        )
+
+    def test_reconciliation_lists_and_generates_income_idempotently(
+        self, client, adoption, category_income
+    ):
+        superuser = User.objects.create_superuser("admin_rec", "a@b.com", "pass")
+        client.force_login(superuser)
+
+        get_resp = client.get(
+            "/admin/finance/transaction/reconciliation/?month=7&year=2025"
+        )
+        assert get_resp.status_code == 200
+        assert get_resp.context["pending_count"] == 1
+        assert get_resp.context["paid_count"] == 0
+
+        post_resp = client.post(
+            "/admin/finance/transaction/reconciliation/",
+            {
+                "month": "7",
+                "year": "2025",
+                "category_id": str(category_income.pk),
+                "adoption_ids": [str(adoption.pk)],
+            },
+        )
+        assert post_resp.status_code == 302
+        assert (
+            Transaction.objects.filter(
+                adoption=adoption,
+                type=TransactionType.INCOME,
+                reference_month=7,
+                reference_year=2025,
+            ).count()
+            == 1
+        )
+
+        # Posting again must not duplicate the transaction
+        client.post(
+            "/admin/finance/transaction/reconciliation/",
+            {
+                "month": "7",
+                "year": "2025",
+                "category_id": str(category_income.pk),
+                "adoption_ids": [str(adoption.pk)],
+            },
+        )
+        assert (
+            Transaction.objects.filter(
+                adoption=adoption,
+                type=TransactionType.INCOME,
+                reference_month=7,
+                reference_year=2025,
+            ).count()
+            == 1
+        )
+
+    def test_transaction_admin_initial_data_defaults_to_current_period(self):
+        admin = TransactionAdmin(Transaction, AdminSite())
+        req = RequestFactory().get("/")
+        initial = admin.get_changeform_initial_data(req)
+        today = datetime.date.today()
+        assert initial["date"] == today
+        assert initial["reference_month"] == today.month
+        assert initial["reference_year"] == today.year

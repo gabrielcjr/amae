@@ -1,17 +1,28 @@
+import csv
+import io
 from datetime import date
 from decimal import Decimal
 
-from django.contrib import admin
+from django.contrib import admin, messages
+from django.core.exceptions import PermissionDenied
+from django.db import transaction as db_transaction
 from django.db.models import Sum
 from django.forms import Select
 from django.http import HttpResponse
-from django.shortcuts import get_object_or_404
+from django.shortcuts import get_object_or_404, redirect
 from django.template.response import TemplateResponse
 from django.urls import path, reverse
 from django.utils.html import format_html
 
 from .models import FinancialCategory, Transaction, TransactionType
 from .receipt import MONTHS_PT, format_brl
+
+
+def _csv_safe(value):
+    text = "" if value is None else str(value)
+    if text and text[0] in ("=", "+", "-", "@", "\t", "\r"):
+        return f"'{text}"
+    return text
 
 
 class TypeAwareCategorySelect(Select):
@@ -88,7 +99,7 @@ def _resolve_filter_name(model_path, pk, label):
     model = apps.get_model(app_label, model_name)
     try:
         return f"{label}: {model.objects.get(pk=pk).name}"
-    except model.DoesNotExist:
+    except (model.DoesNotExist, ValueError, TypeError):
         return f"{label}: #{pk}"
 
 
@@ -128,7 +139,7 @@ class TransactionAdmin(admin.ModelAdmin):
         "adoption__missionary__name",
     )
     date_hierarchy = "date"
-    raw_id_fields = ("adoption",)
+    autocomplete_fields = ("adoption",)
     list_per_page = 50
     list_select_related = (
         "category",
@@ -139,6 +150,14 @@ class TransactionAdmin(admin.ModelAdmin):
 
     class Media:
         js = ("js/transaction_type_category.js",)
+
+    def get_changeform_initial_data(self, request):
+        initial = super().get_changeform_initial_data(request)
+        today = date.today()
+        initial.setdefault("date", today)
+        initial.setdefault("reference_month", today.month)
+        initial.setdefault("reference_year", today.year)
+        return initial
 
     def formfield_for_foreignkey(self, db_field, request, **kwargs):
         if db_field.name == "category":
@@ -166,10 +185,23 @@ class TransactionAdmin(admin.ModelAdmin):
                 self.admin_site.admin_view(self.general_report_view),
                 name="finance_transaction_general_report",
             ),
+            path(
+                "export-csv/",
+                self.admin_site.admin_view(self.export_csv_view),
+                name="finance_transaction_export_csv",
+            ),
+            path(
+                "reconciliation/",
+                self.admin_site.admin_view(self.reconciliation_view),
+                name="finance_transaction_reconciliation",
+            ),
         ]
         return custom_urls + urls
 
     def receipt_view(self, request, pk):
+        if not self.has_view_permission(request):
+            raise PermissionDenied
+
         from .receipt import generate_receipt_pdf
 
         transaction = get_object_or_404(
@@ -181,6 +213,9 @@ class TransactionAdmin(admin.ModelAdmin):
         return _pdf_attachment(pdf, f"recibo_{pk}.pdf")
 
     def report_view(self, request):
+        if not self.has_view_permission(request):
+            raise PermissionDenied
+
         cl = self.get_changelist_instance(request)
         queryset = cl.queryset.select_related(
             "category", "adoption__investor", "adoption__missionary"
@@ -198,6 +233,8 @@ class TransactionAdmin(admin.ModelAdmin):
             f"{MONTHS_PT[today.month]} de {today.year}"
         )
 
+        from pages.models import OrganizationSettings
+
         context = {
             "transactions": transactions,
             "income": format_brl(income),
@@ -206,6 +243,7 @@ class TransactionAdmin(admin.ModelAdmin):
             "balance_positive": balance >= 0,
             "filters_description": _build_filters_description(request),
             "footer_text": footer_text,
+            "org_settings": OrganizationSettings.load(),
         }
         return TemplateResponse(
             request,
@@ -214,6 +252,9 @@ class TransactionAdmin(admin.ModelAdmin):
         )
 
     def general_report_view(self, request):
+        if not self.has_view_permission(request):
+            raise PermissionDenied
+
         from .report import generate_general_report_pdf
 
         cl = self.get_changelist_instance(request)
@@ -226,6 +267,198 @@ class TransactionAdmin(admin.ModelAdmin):
         filters = _build_filters_description(request)
         pdf = generate_general_report_pdf(queryset, expense, filters)
         return _pdf_attachment(pdf, "relatorio_geral.pdf")
+
+    def export_csv_view(self, request):
+        if not self.has_view_permission(request):
+            raise PermissionDenied
+
+        cl = self.get_changelist_instance(request)
+        queryset = cl.queryset.select_related(
+            "category", "adoption__investor", "adoption__missionary"
+        )
+
+        buffer = io.StringIO()
+        buffer.write("\ufeff")
+        writer = csv.writer(buffer)
+        writer.writerow(
+            [
+                "Data",
+                "Tipo",
+                "Categoria",
+                "Descrição",
+                "Investidor",
+                "Missionário",
+                "Referência",
+                "Valor (R$)",
+                "Observações",
+            ]
+        )
+        for tx in queryset:
+            writer.writerow(
+                [
+                    tx.date.strftime("%d/%m/%Y"),
+                    _csv_safe(tx.get_type_display()),
+                    _csv_safe(tx.category.name),
+                    _csv_safe(tx.description),
+                    _csv_safe(tx.adoption.investor.name if tx.adoption else ""),
+                    _csv_safe(tx.adoption.missionary.name if tx.adoption else ""),
+                    f"{tx.reference_month:02d}/{tx.reference_year}",
+                    f"{tx.amount:.2f}",
+                    _csv_safe(tx.notes),
+                ]
+            )
+
+        response = HttpResponse(
+            buffer.getvalue(), content_type="text/csv; charset=utf-8"
+        )
+        response["Content-Disposition"] = 'attachment; filename="transacoes.csv"'
+        return response
+
+    def reconciliation_view(self, request):
+        if not self.has_view_permission(request):
+            raise PermissionDenied
+
+        from missions.models import Adoption
+
+        today = date.today()
+        try:
+            month = int(
+                request.GET.get("month") or request.POST.get("month") or today.month
+            )
+            if not (1 <= month <= 12):
+                month = today.month
+        except (TypeError, ValueError):
+            month = today.month
+        try:
+            year = int(
+                request.GET.get("year") or request.POST.get("year") or today.year
+            )
+            if not (2000 <= year <= 2100):
+                year = today.year
+        except (TypeError, ValueError):
+            year = today.year
+
+        income_categories = FinancialCategory.objects.filter(
+            type=TransactionType.INCOME, is_active=True
+        )
+
+        if request.method == "POST":
+            if not self.has_add_permission(request):
+                raise PermissionDenied
+            category_id = request.POST.get("category_id")
+            adoption_ids = request.POST.getlist("adoption_ids")
+            category = income_categories.filter(pk=category_id).first()
+            if not category:
+                messages.error(request, "Selecione uma categoria de receita válida.")
+            elif not adoption_ids:
+                messages.warning(request, "Nenhuma adoção selecionada.")
+            else:
+                paid_ids = set(
+                    Transaction.objects.filter(
+                        type=TransactionType.INCOME,
+                        reference_month=month,
+                        reference_year=year,
+                        adoption_id__isnull=False,
+                    ).values_list("adoption_id", flat=True)
+                )
+                adoptions_to_create = Adoption.objects.filter(
+                    pk__in=adoption_ids,
+                    status=Adoption.Status.ACTIVE,
+                    monthly_value__gt=0,
+                ).select_related("investor", "missionary", "mission_field")
+                created_count = 0
+                with db_transaction.atomic():
+                    for adoption in adoptions_to_create:
+                        if adoption.pk in paid_ids:
+                            continue
+                        field_part = (
+                            f" ({adoption.mission_field.name})"
+                            if adoption.mission_field
+                            else ""
+                        )
+                        Transaction.objects.create(
+                            type=TransactionType.INCOME,
+                            category=category,
+                            adoption=adoption,
+                            description=(
+                                f"Oferta mensal {adoption.investor.name} - "
+                                f"{adoption.missionary.name}{field_part}"
+                            )[:300],
+                            amount=adoption.monthly_value,
+                            date=today,
+                            reference_month=month,
+                            reference_year=year,
+                        )
+                        created_count += 1
+                messages.success(
+                    request,
+                    f"{created_count} lançamento(s) de receita gerado(s) para {month:02d}/{year}.",
+                )
+            return redirect(
+                f"{reverse('admin:finance_transaction_reconciliation')}?month={month}&year={year}"
+            )
+
+        active_adoptions = list(
+            Adoption.objects.filter(status=Adoption.Status.ACTIVE)
+            .select_related("investor", "missionary", "mission_field")
+            .order_by("investor__name", "missionary__name")
+        )
+        paid_map = {}
+        for tx in Transaction.objects.filter(
+            type=TransactionType.INCOME,
+            reference_month=month,
+            reference_year=year,
+            adoption_id__isnull=False,
+        ):
+            paid_map[tx.adoption_id] = (
+                paid_map.get(tx.adoption_id, Decimal("0")) + tx.amount
+            )
+
+        rows = []
+        expected_total = Decimal("0")
+        received_total = Decimal("0")
+        paid_count = 0
+        pending_count = 0
+
+        for adoption in active_adoptions:
+            expected_total += adoption.monthly_value
+            received = paid_map.get(adoption.pk, Decimal("0"))
+            received_total += received
+            is_paid = adoption.pk in paid_map
+            if is_paid:
+                paid_count += 1
+            else:
+                pending_count += 1
+            rows.append(
+                {
+                    "adoption": adoption,
+                    "is_paid": is_paid,
+                    "expected_brl": format_brl(adoption.monthly_value),
+                    "received_brl": format_brl(received),
+                }
+            )
+
+        pending_total = max(Decimal("0"), expected_total - received_total)
+        context = {
+            **self.admin_site.each_context(request),
+            "title": f"Conciliação Mensal — {MONTHS_PT[month].capitalize()}/{year}",
+            "month": month,
+            "year": year,
+            "months": list(MONTHS_PT.items()),
+            "rows": rows,
+            "income_categories": income_categories,
+            "can_add": self.has_add_permission(request),
+            "expected_total": format_brl(expected_total),
+            "received_total": format_brl(received_total),
+            "pending_total": format_brl(pending_total),
+            "paid_count": paid_count,
+            "pending_count": pending_count,
+        }
+        return TemplateResponse(
+            request,
+            "admin/finance/transaction/reconciliation.html",
+            context,
+        )
 
     @admin.display(description="Recibo")
     def receipt_link(self, obj):

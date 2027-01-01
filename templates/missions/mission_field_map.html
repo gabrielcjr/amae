@@ -7,16 +7,59 @@
 <style>
     #map { height: 600px; width: 100%; }
 </style>
+{% if not google_maps_api_key %}
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="">
+{% endif %}
 {% endblock %}
 
 {% block content %}
-<div class="-mx-4 sm:-mx-6 lg:-mx-8 -mt-8 mb-10">
+<div class="-mx-4 sm:-mx-6 lg:-mx-8 -mt-8 mb-8">
     <div class="section-header">
         <p class="eyebrow">{% trans "Interactive Map" %}</p>
         <h1>{% trans "Mission Fields" %}</h1>
         <p class="hero-quote text-ink-3">{% trans '"The fields are already ripe for harvest." — John 4:35' %}</p>
     </div>
 </div>
+
+<form method="get" class="card-devotional p-4 mb-6 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3 items-end">
+    <div>
+        <label for="map-q" class="label">{% trans "Search" %}</label>
+        <input type="search" id="map-q" name="q" value="{{ query }}" placeholder="{% trans 'Field name...' %}" class="input-devotional text-sm">
+    </div>
+    <div>
+        <label for="map-status" class="label">{% trans "Status" %}</label>
+        <select id="map-status" name="status" class="input-devotional text-sm">
+            <option value="">{% trans "All statuses" %}</option>
+            {% for code, label in status_choices %}
+            <option value="{{ code }}" {% if selected_status == code %}selected{% endif %}>{{ label }}</option>
+            {% endfor %}
+        </select>
+    </div>
+    <div>
+        <label for="map-region" class="label">{% trans "Region" %}</label>
+        <select id="map-region" name="region" class="input-devotional text-sm">
+            <option value="">{% trans "All regions" %}</option>
+            {% for code, label in region_choices %}
+            <option value="{{ code }}" {% if selected_region == code %}selected{% endif %}>{{ label }}</option>
+            {% endfor %}
+        </select>
+    </div>
+    <div>
+        <label for="map-state" class="label">{% trans "State" %}</label>
+        <select id="map-state" name="state" class="input-devotional text-sm">
+            <option value="">{% trans "All states" %}</option>
+            {% for code, label in state_choices %}
+            <option value="{{ code }}" {% if selected_state == code %}selected{% endif %}>{{ label }}</option>
+            {% endfor %}
+        </select>
+    </div>
+    <div class="flex gap-2">
+        <button type="submit" class="btn-gold flex-1 !py-2.5 text-sm">{% trans "Filter" %}</button>
+        {% if query or selected_status or selected_region or selected_state %}
+        <a href="{% url 'mission_field_map' %}" class="btn-ghost !py-2.5 text-sm">{% trans "Clear" %}</a>
+        {% endif %}
+    </div>
+</form>
 
 <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
     <div class="lg:col-span-2">
@@ -26,8 +69,8 @@
     <div class="space-y-4 max-h-[600px] overflow-y-auto scrollbar-warm pr-1">
         {% for field in mission_fields %}
         <div class="card-devotional p-4 cursor-pointer field-card animate-card-entrance stagger-{{ forloop.counter }}" data-field-id="{{ field.pk }}">
-            <div class="flex items-center justify-between mb-1">
-                <h3 class="font-display text-h3 font-semibold text-ink">{{ field.name }}</h3>
+            <div class="flex items-center justify-between gap-2 mb-1">
+                <a href="{% url 'mission_field_detail' field.pk %}" class="font-display text-h3 font-semibold text-ink hover:text-accent transition-colors">{{ field.name }}</a>
                 <span class="badge {% if field.status == 'assisted' %}badge-success{% elif field.status == 'partially_assisted' %}badge-warning{% else %}badge-danger{% endif %}">
                     {{ field.get_status_display }}
                 </span>
@@ -38,17 +81,22 @@
             {% if field.description %}
             <p class="text-sm text-ink-3 mt-1">{{ field.description|truncatewords:20 }}</p>
             {% endif %}
-            {% if field.missionaries.exists %}
+            {% if field.public_missionaries %}
             <div class="mt-2">
                 <span class="text-xs font-medium text-ink-4">{% trans "Missionaries" %}:</span>
                 <div class="flex flex-wrap gap-1 mt-1">
-                    {% for missionary in field.missionaries.all %}
-                    <span class="badge badge-accent">{{ missionary.name }}</span>
+                    {% for missionary in field.public_missionaries %}
+                    <a href="{% url 'missionary_detail' missionary.pk %}" class="badge badge-accent hover:opacity-80">{{ missionary.name }}</a>
                     {% endfor %}
                 </div>
             </div>
             {% endif %}
-            <p class="text-xs text-ink-4 mt-2">{{ field.locations.count }} {% if field.locations.count == 1 %}{% trans "location" %}{% else %}{% trans "locations" %}{% endif %}</p>
+            {% with loc_count=field.locations.all|length %}
+            <div class="flex items-center justify-between mt-2">
+                <p class="text-xs text-ink-4">{{ loc_count }} {% if loc_count == 1 %}{% trans "location" %}{% else %}{% trans "locations" %}{% endif %}</p>
+                <a href="{% url 'mission_field_detail' field.pk %}" class="text-xs font-medium text-accent hover:text-accent-hover">{% trans "View details" %} &rarr;</a>
+            </div>
+            {% endwith %}
         </div>
         {% empty %}
         <div class="text-center py-12">
@@ -60,8 +108,9 @@
 {% endblock %}
 
 {% block extra_scripts %}
+{{ fields_data|json_script:"fields-data" }}
 <script>
-    const fieldsData = {{ fields_json|safe }};
+    const fieldsData = JSON.parse(document.getElementById('fields-data').textContent);
 
     function escapeHtml(str) {
         if (str === null || str === undefined) return '';
@@ -73,6 +122,39 @@
             .replace(/'/g, '&#039;');
     }
 
+    const labelField = "{% trans 'Field' %}";
+    const labelMissionaries = "{% trans 'Missionaries' %}";
+    const statusMap = {
+        'assisted': "{% trans 'Assisted' %}",
+        'partially_assisted': "{% trans 'Partially assisted' %}",
+        'unassisted': "{% trans 'Unassisted' %}"
+    };
+
+    function getStatusColor(status) {
+        return status === 'assisted' ? '#3F7A52' :
+               status === 'partially_assisted' ? '#A6792E' : '#A23A3A';
+    }
+
+    function buildPopupHtml(field, loc) {
+        const statusLabel = statusMap[field.status] || field.status;
+        const statusColor = getStatusColor(field.status);
+        const safeLocName = escapeHtml(loc.name);
+        const safeFieldName = escapeHtml(field.name);
+        const safeMissionaries = field.missionaries.map(escapeHtml).join(', ');
+        return `
+            <div style="padding: 4px;">
+                <strong>${safeLocName}</strong><br>
+                <span style="color: #6B7280; font-size: 0.875rem;">${labelField}: ${safeFieldName}</span><br>
+                <span style="font-size: 0.75rem; color: ${statusColor};">${statusLabel}</span>
+                ${field.missionaries.length > 0
+                    ? '<br><span style="color: #6B7280; font-size: 0.875rem;">' + labelMissionaries + ': ' + safeMissionaries + '</span>'
+                    : ''}
+            </div>
+        `;
+    }
+</script>
+{% if google_maps_api_key %}
+<script>
     function initMap() {
         const map = new google.maps.Map(document.getElementById('map'), {
             zoom: 4,
@@ -83,17 +165,8 @@
         const fieldMarkers = {};
         let hasMarkers = false;
 
-        const labelField = "{% trans 'Field' %}";
-        const labelMissionaries = "{% trans 'Missionaries' %}";
-        const statusMap = {
-            'assisted': "{% trans 'Assisted' %}",
-            'partially_assisted': "{% trans 'Partially assisted' %}",
-            'unassisted': "{% trans 'Unassisted' %}"
-        };
-
         fieldsData.forEach((field) => {
-            const color = field.status === 'assisted' ? '#3F7A52' :
-                         field.status === 'partially_assisted' ? '#A6792E' : '#A23A3A';
+            const color = getStatusColor(field.status);
             fieldMarkers[field.id] = [];
 
             field.locations.forEach(loc => {
@@ -111,24 +184,8 @@
                     },
                 });
 
-                const statusLabel = statusMap[field.status] || field.status;
-                const statusColor = field.status === 'assisted' ? '#3F7A52' :
-                                   field.status === 'partially_assisted' ? '#A6792E' : '#A23A3A';
-                const safeLocName = escapeHtml(loc.name);
-                const safeFieldName = escapeHtml(field.name);
-                const safeMissionaries = field.missionaries.map(escapeHtml).join(', ');
-
                 const infoWindow = new google.maps.InfoWindow({
-                    content: `
-                        <div style="padding: 4px;">
-                            <strong>${safeLocName}</strong><br>
-                            <span style="color: #6B7280; font-size: 0.875rem;">${labelField}: ${safeFieldName}</span><br>
-                            <span style="font-size: 0.75rem; color: ${statusColor};">${statusLabel}</span>
-                            ${field.missionaries.length > 0
-                                ? '<br><span style="color: #6B7280; font-size: 0.875rem;">' + labelMissionaries + ': ' + safeMissionaries + '</span>'
-                                : ''}
-                        </div>
-                    `,
+                    content: buildPopupHtml(field, loc),
                 });
 
                 marker.addListener('click', () => {
@@ -147,7 +204,7 @@
 
         document.querySelectorAll('.field-card').forEach(card => {
             card.addEventListener('click', (e) => {
-                if (e.target.tagName === 'A') return;
+                if (e.target.closest('a')) return;
                 const fieldId = parseInt(card.dataset.fieldId);
                 const markers = fieldMarkers[fieldId];
                 if (markers && markers.length > 0) {
@@ -163,4 +220,57 @@
     }
 </script>
 <script async defer src="https://maps.googleapis.com/maps/api/js?key={{ google_maps_api_key }}&callback=initMap"></script>
+{% else %}
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
+<script>
+    (function () {
+        if (typeof L === 'undefined') return;
+        const map = L.map('map').setView([-14.235, -51.925], 4);
+        L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+            attribution: '&copy; OpenStreetMap contributors'
+        }).addTo(map);
+
+        const allPoints = [];
+        const fieldPoints = {};
+
+        fieldsData.forEach((field) => {
+            const color = getStatusColor(field.status);
+            fieldPoints[field.id] = [];
+
+            field.locations.forEach((loc) => {
+                const marker = L.circleMarker([loc.lat, loc.lng], {
+                    radius: 9,
+                    fillColor: color,
+                    color: '#ffffff',
+                    weight: 2,
+                    opacity: 1,
+                    fillOpacity: 0.9,
+                }).addTo(map);
+                marker.bindPopup(buildPopupHtml(field, loc));
+                fieldPoints[field.id].push([loc.lat, loc.lng]);
+                allPoints.push([loc.lat, loc.lng]);
+            });
+        });
+
+        if (allPoints.length === 1) {
+            map.setView(allPoints[0], 10);
+        } else if (allPoints.length > 1) {
+            map.fitBounds(allPoints, { padding: [30, 30] });
+        }
+
+        document.querySelectorAll('.field-card').forEach(card => {
+            card.addEventListener('click', (e) => {
+                if (e.target.closest('a')) return;
+                const fieldId = parseInt(card.dataset.fieldId);
+                const pts = fieldPoints[fieldId];
+                if (pts && pts.length === 1) {
+                    map.setView(pts[0], 12);
+                } else if (pts && pts.length > 1) {
+                    map.fitBounds(pts, { padding: [30, 30] });
+                }
+            });
+        });
+    })();
+</script>
+{% endif %}
 {% endblock %}

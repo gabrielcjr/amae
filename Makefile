@@ -2,10 +2,10 @@ runserver:
 	python manage.py runserver 0.0.0.0:8000
 
 runserver-80:
-	sudo /home/ubuntu/amae/.venv/bin/python manage.py runserver 0.0.0.0:80
+	sudo .venv/bin/python manage.py runserver 0.0.0.0:80
 
 runserver-prod:
-	sudo /home/ubuntu/amae/.venv/bin/gunicorn --bind 0.0.0.0:80 --workers 4 amae.wsgi:application
+	sudo .venv/bin/gunicorn --bind 0.0.0.0:80 --workers 4 amae.wsgi:application
 
 stop-prod:
 	sudo pkill -f "gunicorn.*amae.wsgi"
@@ -43,10 +43,8 @@ watch-assets:
 	npm run dev:css
 
 reload-assets:
-	rm -rf .assets
-	rm -rf static
-	mkdir .assets
-	python manage.py collectstatic
+	npm run build:css
+	python manage.py collectstatic --noinput
 
 run-check-flake8:
 	flake8 . --config .flake8 --count --show-source --statistics

@@ -1,0 +1,198 @@
+{% extends "base.html" %}
+{% load i18n %}
+
+{% block title %}{{ field.name }} - AMAE{% endblock %}
+{% block og_title %}{{ field.name }} - AMAE{% endblock %}
+{% block meta_description %}{{ field.description|default:field.name|truncatewords:25 }}{% endblock %}
+{% block og_description %}{{ field.description|default:field.name|truncatewords:25 }}{% endblock %}
+
+{% block extra_head %}
+<style>
+    #map { height: 420px; width: 100%; }
+</style>
+{% if not google_maps_api_key %}
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="">
+{% endif %}
+{% endblock %}
+
+{% block content %}
+<div class="-mx-4 sm:-mx-6 lg:-mx-8 -mt-8 mb-10">
+    <div class="section-header">
+        <a href="{% url 'mission_field_map' %}" class="text-accent hover:text-accent-hover text-sm mb-4 inline-block">&larr; {% trans "Back to mission fields" %}</a>
+        <div class="flex flex-wrap items-center justify-between gap-4">
+            <div>
+                <div class="flex flex-wrap items-center gap-3">
+                    <h1>{{ field.name }}</h1>
+                    <span class="badge {% if field.status == 'assisted' %}badge-success{% elif field.status == 'partially_assisted' %}badge-warning{% else %}badge-danger{% endif %}">
+                        {{ field.get_status_display }}
+                    </span>
+                </div>
+                <p>
+                    {{ field.get_country_display }}{% if field.region %} &middot; {{ field.region }}{% endif %}{% if field.state %} &middot; {{ field.state }}{% endif %}
+                </p>
+            </div>
+            <div class="flex flex-wrap gap-2">
+                <a href="https://wa.me/?text={{ field.name|urlencode }}%20-%20{{ request.build_absolute_uri|urlencode }}"
+                   target="_blank" rel="noopener noreferrer"
+                   class="btn-ghost !py-1.5 !px-3 text-xs">{% trans "Share on WhatsApp" %}</a>
+                <button type="button"
+                        data-share-url="{{ request.build_absolute_uri }}"
+                        data-copied-label="{% trans 'Link copied!' %}"
+                        onclick="var b=this;navigator.clipboard.writeText(b.dataset.shareUrl).then(function(){var old=b.textContent;b.textContent=b.dataset.copiedLabel;setTimeout(function(){b.textContent=old;},2000);});"
+                        class="btn-ghost !py-1.5 !px-3 text-xs">{% trans "Copy link" %}</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="grid grid-cols-1 lg:grid-cols-3 gap-6 mb-10">
+    <div class="lg:col-span-2 card-devotional p-6">
+        <h2 class="font-display text-h3 font-semibold text-ink mb-3">{% trans "About this Field" %}</h2>
+        {% if field.description %}
+        <div class="text-ink-3 leading-relaxed">{{ field.description|linebreaks }}</div>
+        {% else %}
+        <p class="text-ink-4">{% trans "No description provided yet." %}</p>
+        {% endif %}
+
+        {% if field.public_missionaries %}
+        <div class="mt-6 pt-6 border-t border-border">
+            <h3 class="font-display text-lg font-semibold text-ink mb-3">{% trans "Missionaries Serving Here" %}</h3>
+            <div class="flex flex-wrap gap-2">
+                {% for m in field.public_missionaries %}
+                <a href="{% url 'missionary_detail' m.pk %}" class="badge badge-accent hover:opacity-80 transition">
+                    {{ m.name }}
+                </a>
+                {% endfor %}
+            </div>
+        </div>
+        {% endif %}
+    </div>
+
+    <div class="card-devotional p-6 space-y-4">
+        <h2 class="font-display text-h3 font-semibold text-ink">{% trans "Field Overview" %}</h2>
+        <div>
+            <span class="label">{% trans "Missionary Coverage" %}</span>
+            <p class="text-2xl font-display font-semibold text-ink tabular-nums">{{ current_count }} / {{ field.missionaries_needed }}</p>
+            <div class="w-full bg-paper-2 rounded-full h-2 mt-2 overflow-hidden">
+                <div class="bg-accent h-2 rounded-full" style="width: {{ coverage_pct }}%;"></div>
+            </div>
+        </div>
+        {% if field.population %}
+        <div>
+            <span class="label">{% trans "Approximate population" %}</span>
+            <p class="text-lg font-semibold text-ink tabular-nums">{{ field.population }}</p>
+        </div>
+        {% endif %}
+        <div>
+            <span class="label">{% trans "Locations" %}</span>
+            <p class="text-sm text-ink-3">{{ locations|length }}</p>
+        </div>
+    </div>
+</div>
+
+{% if locations %}
+<div class="mb-10">
+    <h2 class="font-display text-h2 font-semibold text-ink mb-4">{% trans "Mission Field Locations" %}</h2>
+    <div id="map" class="map-container"></div>
+</div>
+{% endif %}
+
+{% if updates %}
+<section class="mb-10">
+    <h2 class="font-display text-h2 font-semibold text-ink mb-4">{% trans "Recent Field Updates" %}</h2>
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+        {% for update in updates %}
+        <article class="card-devotional p-6">
+            {% if update.photo %}
+            <img src="{{ update.photo.url }}" alt="{{ update.title }}" class="w-full h-48 object-cover rounded-lg mb-4">
+            {% endif %}
+            <h3 class="font-display text-h3 font-semibold text-ink">{{ update.title }}</h3>
+            <p class="text-xs text-ink-4 mt-1 mb-3">
+                {{ update.missionary.name }} &middot; {{ update.created_at|date:"d/m/Y" }}
+            </p>
+            <div class="text-sm text-ink-3 leading-relaxed">{{ update.content|linebreaks }}</div>
+            {% if update.prayer_requests %}
+            <div class="mt-4 p-3 rounded-md bg-accent-soft/40 border border-border">
+                <p class="text-xs font-semibold uppercase tracking-wider text-accent mb-1">{% trans "Prayer requests" %}</p>
+                <p class="text-sm text-ink-2">{{ update.prayer_requests }}</p>
+            </div>
+            {% endif %}
+        </article>
+        {% endfor %}
+    </div>
+</section>
+{% endif %}
+
+{% if testimonials %}
+<section>
+    <h2 class="font-display text-h2 font-semibold text-ink mb-4">{% trans "Testimonials" %}</h2>
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+        {% for testimonial in testimonials %}
+        <div class="card-devotional p-6">
+            <p class="text-ink-2 leading-relaxed mb-4">"{{ testimonial.content }}"</p>
+            <p class="font-display font-semibold text-ink">{{ testimonial.author_name }}</p>
+            {% if testimonial.author_role %}
+            <p class="text-xs text-ink-4">{{ testimonial.author_role }}</p>
+            {% endif %}
+        </div>
+        {% endfor %}
+    </div>
+</section>
+{% endif %}
+{% endblock %}
+
+{% block extra_scripts %}
+{% if locations %}
+{{ locations|json_script:"field-locations-data" }}
+{% if google_maps_api_key %}
+<script>
+    const locations = JSON.parse(document.getElementById('field-locations-data').textContent);
+    function initMap() {
+        if (locations.length === 0) return;
+        const map = new google.maps.Map(document.getElementById('map'), {
+            zoom: 4,
+            center: { lat: -14.235, lng: -51.925 },
+        });
+        const bounds = new google.maps.LatLngBounds();
+        locations.forEach(loc => {
+            const marker = new google.maps.Marker({
+                position: { lat: loc.lat, lng: loc.lng },
+                map: map,
+                title: loc.name,
+            });
+            bounds.extend(marker.getPosition());
+        });
+        map.fitBounds(bounds);
+        if (locations.length === 1) {
+            google.maps.event.addListenerOnce(map, 'bounds_changed', () => map.setZoom(10));
+        }
+    }
+</script>
+<script async defer src="https://maps.googleapis.com/maps/api/js?key={{ google_maps_api_key }}&callback=initMap"></script>
+{% else %}
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
+<script>
+    (function () {
+        const locations = JSON.parse(document.getElementById('field-locations-data').textContent);
+        if (!locations.length || typeof L === 'undefined') return;
+        const map = L.map('map').setView([-14.235, -51.925], 4);
+        L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+            attribution: '&copy; OpenStreetMap contributors'
+        }).addTo(map);
+        const bounds = [];
+        locations.forEach(loc => {
+            const popupNode = document.createElement('strong');
+            popupNode.textContent = loc.name;
+            L.marker([loc.lat, loc.lng]).addTo(map).bindPopup(popupNode);
+            bounds.push([loc.lat, loc.lng]);
+        });
+        if (bounds.length === 1) {
+            map.setView(bounds[0], 10);
+        } else {
+            map.fitBounds(bounds, { padding: [30, 30] });
+        }
+    })();
+</script>
+{% endif %}
+{% endif %}
+{% endblock %}

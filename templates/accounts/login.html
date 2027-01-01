@@ -36,6 +36,19 @@
                 <div class="bg-surface rounded-xl shadow-sm border border-border p-8">
                     <form method="post">
                         {% csrf_token %}
+                        {% if next %}
+                        <input type="hidden" name="next" value="{{ next }}">
+                        {% endif %}
+
+                        {% if messages %}
+                        <div class="space-y-2 mb-6">
+                            {% for message in messages %}
+                            <div class="alert {% if message.tags == 'success' %}alert-success{% elif message.tags == 'error' %}alert-error{% else %}alert-info{% endif %}">
+                                {{ message }}
+                            </div>
+                            {% endfor %}
+                        </div>
+                        {% endif %}
 
                         {% if form.errors %}
                         <div class="alert alert-error mb-6 flex items-start gap-3">
@@ -48,13 +61,18 @@
 
                         <div class="mb-5">
                             <label for="id_username" class="label">{% trans "Email" %}</label>
-                            <input type="text" name="username" id="id_username" required autofocus
+                            <input type="text" name="username" id="id_username" value="{{ form.username.value|default:'' }}" required autofocus
                                    placeholder="{% trans 'your@email.com' %}"
                                    class="input-devotional">
                         </div>
 
-                        <div class="mb-8">
-                            <label for="id_password" class="label">{% trans "Password" %}</label>
+                        <div class="mb-6">
+                            <div class="flex items-center justify-between mb-1">
+                                <label for="id_password" class="label !mb-0">{% trans "Password" %}</label>
+                                <a href="{% url 'password_reset' %}" class="text-xs font-medium text-accent hover:text-accent-hover transition-colors">
+                                    {% trans "Forgot your password?" %}
+                                </a>
+                            </div>
                             <input type="password" name="password" id="id_password" required
                                    placeholder="{% trans 'Enter your password' %}"
                                    class="input-devotional">

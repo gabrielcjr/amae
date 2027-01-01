@@ -2,6 +2,7 @@ import io
 from collections import OrderedDict
 from datetime import date
 from decimal import Decimal
+from xml.sax.saxutils import escape
 
 from reportlab.lib import colors
 from reportlab.lib.pagesizes import A4
@@ -77,20 +78,33 @@ def _build_report_styles():
 
 
 def _build_header_elements(report_styles):
-    return [
-        Paragraph(
-            "AGÊNCIA MISSIONÁRIA DE AMPARO AOS EXCLUÍDOS",
-            report_styles["header"],
-        ),
-        Paragraph(
-            "CNPJ: 55.934.659/0001-07 &nbsp;|&nbsp; "
-            "AG. 3128-3 &nbsp;|&nbsp; C/C. 109.277-4 &nbsp;|&nbsp; "
-            "Banco do Brasil",
-            report_styles["sub"],
-        ),
-        Spacer(1, 0.3 * cm),
-        Paragraph("RELATÓRIO GERAL", report_styles["title"]),
+    from pages.models import OrganizationSettings
+
+    org = OrganizationSettings.load()
+    sub_parts = []
+    if org.cnpj:
+        sub_parts.append(f"CNPJ: {escape(org.cnpj)}")
+    if org.bank_agency:
+        sub_parts.append(f"AG. {escape(org.bank_agency)}")
+    if org.bank_account:
+        sub_parts.append(f"C/C. {escape(org.bank_account)}")
+    if org.bank_name:
+        sub_parts.append(escape(org.bank_name))
+
+    elements = [
+        Paragraph(escape(org.name.upper()), report_styles["header"]),
     ]
+    if sub_parts:
+        elements.append(
+            Paragraph(" &nbsp;|&nbsp; ".join(sub_parts), report_styles["sub"])
+        )
+    elements.extend(
+        [
+            Spacer(1, 0.3 * cm),
+            Paragraph("RELATÓRIO GERAL", report_styles["title"]),
+        ]
+    )
+    return elements
 
 
 def _build_expense_groups(queryset):
@@ -117,11 +131,12 @@ def _build_expense_groups(queryset):
 def _build_expense_table(groups, item_style):
     data = []
     for index, (group_name, group_data) in enumerate(groups.items(), 1):
-        label = f"<b>{index}) {group_name.upper()}</b>"
+        safe_group = escape(group_name.upper())
+        label = f"<b>{index}) {safe_group}</b>"
         if group_data["descriptions"]:
-            details = ", ".join(group_data["descriptions"])
+            details = ", ".join(escape(desc) for desc in group_data["descriptions"])
             label += f" ({details})"
-        label += f" - <b>{format_brl(group_data['total'])}</b>"
+        label += f" - <b>{escape(format_brl(group_data['total']))}</b>"
         data.append([Paragraph(label, item_style)])
 
     if not data:
@@ -171,7 +186,7 @@ def generate_general_report_pdf(queryset, expense, filters_description=""):
     story = _build_header_elements(report_styles)
 
     if filters_description:
-        story.append(Paragraph(filters_description, report_styles["filter"]))
+        story.append(Paragraph(escape(filters_description), report_styles["filter"]))
 
     story.append(Spacer(1, 0.4 * cm))
     story.append(Paragraph("INVESTIMENTOS (DESPESAS)", report_styles["section"]))
@@ -213,8 +228,10 @@ def _build_period_label(queryset):
     year_list = sorted(set(years))
 
     if len(month_list) == 1 and len(year_list) == 1:
-        month_name = MONTHS_PT[month_list[0]].upper()
-        return f"EM {month_name}/{year_list[0]}"
+        month_name = MONTHS_PT.get(month_list[0])
+        if month_name:
+            return f"EM {month_name.upper()}/{year_list[0]}"
+        return f"EM {year_list[0]}"
     elif len(year_list) == 1:
         return f"EM {year_list[0]}"
     return ""

@@ -816,3 +816,502 @@ class TestBusinessLogicFixes:
         req.save()
 
         assert mission_field not in missionary.mission_fields.all()
+
+
+@pytest.mark.django_db
+class TestCriticalSecurityAndIntegrityFixes:
+    def test_xss_escaped_in_map_and_missionary_detail(
+        self, client, mission_field, missionary
+    ):
+        payload = "</script><script>alert(1)</script>"
+        mission_field.name = f"Campo {payload}"
+        mission_field.save()
+        Location.objects.create(
+            mission_field=mission_field,
+            name=f"Vila {payload}",
+            latitude=Decimal("-12.971"),
+            longitude=Decimal("-38.511"),
+        )
+        missionary.mission_fields.add(mission_field)
+
+        map_resp = client.get("/mission-fields/")
+        assert map_resp.status_code == 200
+        assert "</script><script>alert(1)</script>" not in map_resp.content.decode()
+
+        detail_resp = client.get(f"/missionaries/{missionary.pk}/")
+        assert detail_resp.status_code == 200
+        assert "</script><script>alert(1)</script>" not in detail_resp.content.decode()
+
+    def test_private_missionary_hidden_from_map_investor_detail_and_adoption(
+        self, client, mission_field, linked_investor, investor
+    ):
+        import datetime as _dt
+
+        from missions.models import Missionary
+
+        private_m = Missionary.objects.create(
+            name="Missionário Secreto", is_public=False
+        )
+        private_m.mission_fields.add(mission_field)
+        Adoption.objects.create(
+            investor=investor,
+            missionary=private_m,
+            mission_field=mission_field,
+            monthly_value=Decimal("200.00"),
+            start_date=_dt.date(2025, 1, 1),
+            status=Adoption.Status.ACTIVE,
+        )
+
+        # Hidden on map HTML & JSON
+        map_resp = client.get("/mission-fields/")
+        assert "Missionário Secreto" not in map_resp.content.decode()
+        data = json.loads(map_resp.context["fields_json"])
+        field_entry = next(f for f in data if f["id"] == mission_field.pk)
+        assert "Missionário Secreto" not in field_entry["missionaries"]
+
+        # Hidden on public investor_detail
+        inv_resp = client.get(f"/investors/{investor.pk}/")
+        assert "Missionário Secreto" not in inv_resp.content.decode()
+
+        # Cannot request adoption for private missionary
+        client.force_login(linked_investor.user)
+        adopt_resp = client.post(
+            "/dashboard/investor/request-adoption/",
+            {
+                "missionary_id": private_m.pk,
+                "mission_field_id": mission_field.pk,
+                "monthly_value": "100.00",
+            },
+        )
+        assert adopt_resp.status_code == 404
+
+    def test_pending_and_cancelled_adoptions_hidden_from_public_views(
+        self, client, missionary, investor, mission_field
+    ):
+        import datetime as _dt
+
+        Adoption.objects.create(
+            investor=investor,
+            missionary=missionary,
+            mission_field=mission_field,
+            monthly_value=Decimal("100.00"),
+            start_date=_dt.date(2025, 1, 1),
+            status=Adoption.Status.PENDING,
+        )
+        m_resp = client.get(f"/missionaries/{missionary.pk}/")
+        assert list(m_resp.context["adoptions"]) == []
+
+        i_resp = client.get(f"/investors/{investor.pk}/")
+        assert list(i_resp.context["adoptions"]) == []
+
+    def test_request_adoption_rejects_nan_infinity_overflow_and_bad_ids(
+        self, client, linked_investor, missionary, mission_field
+    ):
+        missionary.mission_fields.add(mission_field)
+        client.force_login(linked_investor.user)
+
+        for bad_value in ("NaN", "Infinity", "999999999999", "10.123"):
+            resp = client.post(
+                "/dashboard/investor/request-adoption/",
+                {
+                    "missionary_id": missionary.pk,
+                    "mission_field_id": mission_field.pk,
+                    "monthly_value": bad_value,
+                },
+            )
+            assert resp.status_code == 302
+        assert Adoption.objects.count() == 0
+
+        resp_bad_id = client.post(
+            "/dashboard/investor/request-adoption/",
+            {
+                "missionary_id": "abc",
+                "mission_field_id": mission_field.pk,
+                "monthly_value": "100.00",
+            },
+        )
+        assert resp_bad_id.status_code == 404
+
+    def test_rejected_field_request_can_be_rerequested(
+        self, client, linked_missionary, mission_field
+    ):
+        from django.utils import timezone
+
+        req = MissionFieldRequest.objects.create(
+            missionary=linked_missionary,
+            mission_field=mission_field,
+            status=MissionFieldRequest.Status.REJECTED,
+            reviewed_at=timezone.now(),
+        )
+        client.force_login(linked_missionary.user)
+        resp = client.post(
+            f"/dashboard/missionary/request-field/{mission_field.pk}/",
+            {"message": "Segunda tentativa"},
+        )
+        assert resp.status_code == 302
+        req.refresh_from_db()
+        assert req.status == MissionFieldRequest.Status.PENDING
+        assert req.message == "Segunda tentativa"
+        assert req.reviewed_at is None
+        assert req.reviewed_by is None
+
+    def test_bulk_adoption_delete_and_m2m_changes_recalculate_field_status(
+        self, missionary, investor
+    ):
+        import datetime as _dt
+
+        field = MissionField.objects.create(name="Campo Signal", missionaries_needed=1)
+        Adoption.objects.create(
+            missionary=missionary,
+            investor=investor,
+            mission_field=field,
+            monthly_value=Decimal("100.00"),
+            start_date=_dt.date(2025, 1, 1),
+            status=Adoption.Status.ACTIVE,
+        )
+        field.refresh_from_db()
+        assert field.status == MissionField.Status.ASSISTED
+
+        # Bulk queryset delete (does not call Adoption.delete())
+        Adoption.objects.filter(mission_field=field).delete()
+        field.refresh_from_db()
+        assert field.status == MissionField.Status.UNASSISTED
+
+        # General adoption (mission_field=None) + M2M add/remove
+        Adoption.objects.create(
+            missionary=missionary,
+            investor=investor,
+            mission_field=None,
+            monthly_value=Decimal("100.00"),
+            start_date=_dt.date(2025, 1, 1),
+            status=Adoption.Status.ACTIVE,
+        )
+        missionary.mission_fields.add(field)
+        field.refresh_from_db()
+        assert field.status == MissionField.Status.ASSISTED
+
+        missionary.mission_fields.remove(field)
+        field.refresh_from_db()
+        assert field.status == MissionField.Status.UNASSISTED
+
+    def test_mission_field_admin_current_missionaries_returns_safe_html(
+        self, mission_field
+    ):
+        from django.contrib.admin.sites import AdminSite
+        from django.utils.safestring import SafeString
+
+        from missions.admin import MissionFieldAdmin
+
+        admin = MissionFieldAdmin(MissionField, AdminSite())
+        rendered = admin.current_missionaries(mission_field)
+        assert isinstance(rendered, SafeString)
+        assert "<span" in rendered
+
+
+@pytest.mark.django_db
+class TestFeatureImprovements:
+    def test_home_uses_live_database_stats(
+        self, client, mission_field, missionary, investor, adoption
+    ):
+        resp = client.get("/")
+        assert resp.status_code == 200
+        stats = resp.context["stats"]
+        assert stats["mission_fields_count"] == 1
+        assert stats["missionaries_count"] == 1
+        assert stats["investors_count"] == 1
+        assert stats["active_adoptions_count"] == 1
+
+    def test_missionary_list_filters_pagination_and_htmx(
+        self, client, mission_field, missionary
+    ):
+        from missions.models import Missionary
+
+        missionary.mission_fields.add(mission_field)
+        Missionary.objects.create(
+            name="Ana Souza", city="Recife", state="PE", is_public=True
+        )
+
+        resp = client.get("/missionaries/?q=Ana&state=PE")
+        assert resp.status_code == 200
+        names = [m.name for m in resp.context["missionaries"]]
+        assert names == ["Ana Souza"]
+
+        htmx_resp = client.get(
+            f"/missionaries/?field={mission_field.pk}", HTTP_HX_REQUEST="true"
+        )
+        assert htmx_resp.status_code == 200
+        content = htmx_resp.content.decode()
+        assert "João Silva" in content
+        assert "<html" not in content
+
+    def test_mission_field_map_filters_and_detail_page(
+        self, client, mission_field, location, missionary
+    ):
+        MissionField.objects.create(
+            name="Campo Sul", state="PR", region="Sul", missionaries_needed=2
+        )
+        missionary.mission_fields.add(mission_field)
+
+        map_resp = client.get("/mission-fields/?region=Sul")
+        assert map_resp.status_code == 200
+        field_names = [f.name for f in map_resp.context["mission_fields"]]
+        assert field_names == ["Campo Sul"]
+
+        detail_resp = client.get(f"/mission-fields/{mission_field.pk}/")
+        assert detail_resp.status_code == 200
+        assert mission_field.name in detail_resp.content.decode()
+        assert "João Silva" in detail_resp.content.decode()
+
+    def test_missionary_and_investor_profile_edit(
+        self, client, linked_missionary, linked_investor
+    ):
+        client.force_login(linked_missionary.user)
+        resp_m = client.post(
+            "/dashboard/missionary/profile/",
+            {
+                "name": "João Atualizado",
+                "description": "Nova bio",
+                "city": "Feira de Santana",
+                "state": "BA",
+                "is_public": "on",
+            },
+        )
+        assert resp_m.status_code == 302
+        linked_missionary.refresh_from_db()
+        assert linked_missionary.name == "João Atualizado"
+        assert linked_missionary.city == "Feira de Santana"
+
+        client.force_login(linked_investor.user)
+        resp_i = client.post(
+            "/dashboard/investor/profile/",
+            {
+                "name": "Investidor Atualizado",
+                "city": "Campinas",
+                "state": "SP",
+                "contact_email": "novo@inv.com",
+                "contact_phone": "11988887777",
+            },
+        )
+        assert resp_i.status_code == 302
+        linked_investor.refresh_from_db()
+        assert linked_investor.name == "Investidor Atualizado"
+        assert linked_investor.display_full_name is False
+
+    def test_field_updates_publish_visibility_and_delete(
+        self, client, linked_missionary, linked_investor, mission_field, adoption
+    ):
+        from missions.models import FieldUpdate
+
+        linked_missionary.mission_fields.add(mission_field)
+        client.force_login(linked_missionary.user)
+        resp = client.post(
+            "/dashboard/missionary/updates/new/",
+            {
+                "title": "Carta de Dezembro",
+                "mission_field": str(mission_field.pk),
+                "content": "Deus tem abençoado o campo.",
+                "prayer_requests": "Orem pela saúde da equipe.",
+            },
+        )
+        assert resp.status_code == 302
+        update = FieldUpdate.objects.get(title="Carta de Dezembro")
+        assert update.is_public is False
+
+        # Anonymous user cannot see supporter-only update on detail page
+        client.logout()
+        anon_resp = client.get(f"/missionaries/{linked_missionary.pk}/")
+        assert "Carta de Dezembro" not in anon_resp.content.decode()
+
+        # Supporting investor sees update in investor dashboard
+        client.force_login(linked_investor.user)
+        inv_resp = client.get("/dashboard/investor/")
+        assert "Carta de Dezembro" in inv_resp.content.decode()
+
+        # Missionary can delete own update
+        client.force_login(linked_missionary.user)
+        del_resp = client.post(f"/dashboard/missionary/updates/{update.pk}/delete/")
+        assert del_resp.status_code == 302
+        assert not FieldUpdate.objects.filter(pk=update.pk).exists()
+
+    def test_investor_receipt_download_ownership_enforced(
+        self, client, linked_investor, income_transaction, expense_transaction
+    ):
+        client.force_login(linked_investor.user)
+        ok_resp = client.get(f"/dashboard/investor/receipt/{income_transaction.pk}/")
+        assert ok_resp.status_code == 200
+        assert ok_resp["Content-Type"] == "application/pdf"
+        assert ok_resp.content[:5] == b"%PDF-"
+
+        # Expense transaction returns 404
+        assert (
+            client.get(
+                f"/dashboard/investor/receipt/{expense_transaction.pk}/"
+            ).status_code
+            == 404
+        )
+
+        # Another investor cannot download someone else's receipt
+        from django.contrib.auth.models import User
+
+        other_user = User.objects.create_user(
+            username="other_inv@test.com", password="pass"
+        )
+        Investor.objects.create(user=other_user, name="Outro Investidor")
+        client.force_login(other_user)
+        assert (
+            client.get(
+                f"/dashboard/investor/receipt/{income_transaction.pk}/"
+            ).status_code
+            == 404
+        )
+
+    def test_investor_update_and_end_active_adoption(
+        self, client, linked_investor, adoption, mission_field, mailoutbox
+    ):
+        client.force_login(linked_investor.user)
+        upd_resp = client.post(
+            f"/dashboard/investor/adoption/{adoption.pk}/update/",
+            {"monthly_value": "750.00"},
+        )
+        assert upd_resp.status_code == 302
+        adoption.refresh_from_db()
+        assert adoption.monthly_value == Decimal("750.00")
+
+        end_resp = client.post(f"/dashboard/investor/adoption/{adoption.pk}/end/")
+        assert end_resp.status_code == 302
+        adoption.refresh_from_db()
+        assert adoption.status == Adoption.Status.CANCELLED
+        assert adoption.end_date is not None
+        mission_field.refresh_from_db()
+        assert mission_field.status == MissionField.Status.UNASSISTED
+        assert len(mailoutbox) >= 2
+
+
+@pytest.mark.django_db
+class TestHardeningAndPolish:
+    def test_image_sanitization_strips_exif_and_resizes(self):
+        import io
+
+        from django.core.exceptions import ValidationError
+        from django.core.files.uploadedfile import SimpleUploadedFile
+        from PIL import Image
+
+        from amae.images import sanitize_uploaded_image, validate_image_file
+
+        img = Image.new("RGB", (2000, 1000), color="red")
+        exif = img.getexif()
+        exif[0x010F] = "SecretCameraMake"
+        buf = io.BytesIO()
+        img.save(buf, format="JPEG", exif=exif)
+        uploaded = SimpleUploadedFile(
+            "photo.jpg", buf.getvalue(), content_type="image/jpeg"
+        )
+
+        cleaned = sanitize_uploaded_image(uploaded)
+        with Image.open(cleaned) as result_img:
+            assert max(result_img.size) <= 1600
+            assert len(result_img.getexif()) == 0
+
+        # Invalid/SVG payload rejected
+        svg = SimpleUploadedFile(
+            "evil.svg", b"<svg onload=alert(1)></svg>", content_type="image/svg+xml"
+        )
+        with pytest.raises(ValidationError):
+            validate_image_file(svg)
+
+    def test_adoption_clean_and_unique_open_constraint(
+        self, missionary, investor, mission_field
+    ):
+        import datetime as _dt
+
+        from django.core.exceptions import ValidationError
+
+        bad = Adoption(
+            missionary=missionary,
+            investor=investor,
+            mission_field=mission_field,
+            monthly_value=Decimal("-10.00"),
+            start_date=_dt.date(2025, 5, 1),
+            end_date=_dt.date(2025, 4, 1),
+        )
+        with pytest.raises(ValidationError) as exc_info:
+            bad.clean()
+        assert "monthly_value" in exc_info.value.error_dict
+        assert "end_date" in exc_info.value.error_dict
+
+        Adoption.objects.create(
+            missionary=missionary,
+            investor=investor,
+            mission_field=mission_field,
+            monthly_value=Decimal("100.00"),
+            start_date=_dt.date(2025, 1, 1),
+            status=Adoption.Status.ACTIVE,
+        )
+        with pytest.raises(IntegrityError):
+            Adoption.objects.create(
+                missionary=missionary,
+                investor=investor,
+                mission_field=mission_field,
+                monthly_value=Decimal("200.00"),
+                start_date=_dt.date(2025, 2, 1),
+                status=Adoption.Status.PENDING,
+            )
+
+    def test_location_coordinate_bounds_validation(self, mission_field):
+        from django.core.exceptions import ValidationError
+
+        loc = Location(
+            mission_field=mission_field,
+            name="Invalid",
+            latitude=Decimal("95.000000"),
+            longitude=Decimal("200.000000"),
+        )
+        with pytest.raises(ValidationError) as exc_info:
+            loc.full_clean()
+        assert "latitude" in exc_info.value.error_dict
+        assert "longitude" in exc_info.value.error_dict
+
+    def test_leaflet_fallback_safe_popup_and_sri(
+        self, client, mission_field, location, missionary
+    ):
+        missionary.mission_fields.add(mission_field)
+        detail_resp = client.get(f"/mission-fields/{mission_field.pk}/")
+        html = detail_resp.content.decode()
+        assert "integrity=" in html
+        assert "popupNode.textContent = loc.name" in html
+
+    def test_investor_dashboard_pix_card_and_receipt_pagination(
+        self, client, linked_investor, adoption, category_income
+    ):
+        import datetime as _dt
+
+        from finance.models import Transaction, TransactionType
+
+        for i in range(15):
+            Transaction.objects.create(
+                type=TransactionType.INCOME,
+                category=category_income,
+                adoption=adoption,
+                description=f"Oferta {i}",
+                amount=Decimal("100.00"),
+                date=_dt.date(2025, 1, i + 1),
+                reference_month=1,
+                reference_year=2025,
+            )
+        client.force_login(linked_investor.user)
+        resp1 = client.get("/dashboard/investor/")
+        assert resp1.status_code == 200
+        assert len(resp1.context["transactions"]) == 12
+        assert "org-pix-key" in resp1.content.decode()
+
+        resp2 = client.get("/dashboard/investor/?tx_page=2")
+        assert resp2.status_code == 200
+        assert len(resp2.context["transactions"]) == 3
+
+    def test_missionary_dashboard_shows_private_notice(self, client, linked_missionary):
+        linked_missionary.is_public = False
+        linked_missionary.save()
+        client.force_login(linked_missionary.user)
+        resp = client.get("/dashboard/missionary/")
+        assert resp.status_code == 200
+        assert "/dashboard/missionary/profile/" in resp.content.decode()

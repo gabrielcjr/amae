@@ -7,11 +7,15 @@ For more information on this file, see
 https://docs.djangoproject.com/en/6.0/howto/deployment/wsgi/
 """
 
+import atexit
+import logging
 import os
 
 from django.core.wsgi import get_wsgi_application
 
 os.environ.setdefault("DJANGO_SETTINGS_MODULE", "amae.settings")
+
+logger = logging.getLogger("amae.wsgi")
 
 # OpenTelemetry Tracing Initialization
 otel_endpoint = os.getenv("OTEL_EXPORTER_OTLP_ENDPOINT", "").strip()
@@ -40,12 +44,13 @@ if otel_endpoint:
             BatchSpanProcessor(OTLPSpanExporter(endpoint=target_endpoint))
         )
         trace.set_tracer_provider(provider)
+        atexit.register(provider.shutdown)
 
         DjangoInstrumentor().instrument()
         PsycopgInstrumentor().instrument()
         RedisInstrumentor().instrument()
-        print(f"[OpenTelemetry] AMAE Tracing initialized -> {target_endpoint}")
-    except Exception as e:
-        print(f"[OpenTelemetry] Failed to initialize tracing for AMAE: {e}")
+        logger.info("OpenTelemetry tracing initialized -> %s", target_endpoint)
+    except Exception:
+        logger.exception("Failed to initialize OpenTelemetry tracing for AMAE")
 
 application = get_wsgi_application()

@@ -1,4 +1,5 @@
 import functools
+import logging
 import re
 import time
 from typing import Callable, Optional, Tuple
@@ -6,6 +7,8 @@ from typing import Callable, Optional, Tuple
 from django.conf import settings
 from django.core.cache import cache
 from django.http import HttpRequest, HttpResponse, HttpResponseBase
+
+logger = logging.getLogger(__name__)
 
 
 def parse_rate(rate_str: str) -> Tuple[int, int]:
@@ -34,13 +37,18 @@ def parse_rate(rate_str: str) -> Tuple[int, int]:
 
 def get_client_ip(request: HttpRequest) -> str:
     """
-    Extracts the client's IP address from HTTP headers or REMOTE_ADDR.
+    Extracts the client's IP address safely respecting trusted reverse proxies.
+    Uses the rightmost IP appended by the trusted proxy chain rather than the
+    leftmost client-spoofable entry in X-Forwarded-For.
     """
-    x_forwarded_for = request.META.get("HTTP_X_FORWARDED_FOR")
-    if x_forwarded_for:
-        ip = x_forwarded_for.split(",")[0].strip()
-        if ip:
-            return ip
+    trusted_proxies = getattr(settings, "RATELIMIT_TRUSTED_PROXIES", 1)
+    if trusted_proxies > 0:
+        x_forwarded_for = request.META.get("HTTP_X_FORWARDED_FOR")
+        if x_forwarded_for:
+            ips = [ip.strip() for ip in x_forwarded_for.split(",") if ip.strip()]
+            if ips:
+                index = max(0, len(ips) - trusted_proxies)
+                return ips[index]
     return request.META.get("REMOTE_ADDR", "127.0.0.1")
 
 
@@ -58,21 +66,30 @@ def is_rate_limited(
 ) -> Tuple[bool, int]:
     """
     Checks if a given key has exceeded the limit in the current time window.
-    Returns (is_limited, retry_after_seconds).
+    Returns (is_limited, retry_after_seconds). Fails open if the cache backend
+    is temporarily unreachable so requests are not dropped with HTTP 500.
     """
     now = int(time.time())
     window = now // period
     cache_key = f"ratelimit:{key_prefix}:{identifier}:{window}"
 
-    added = cache.add(cache_key, 1, timeout=period + 1)
-    if not added:
-        try:
-            count = cache.incr(cache_key)
-        except ValueError:
-            cache.set(cache_key, 1, timeout=period + 1)
+    try:
+        added = cache.add(cache_key, 1, timeout=period + 1)
+        if not added:
+            try:
+                count = cache.incr(cache_key)
+            except ValueError:
+                cache.set(cache_key, 1, timeout=period + 1)
+                count = 1
+        else:
             count = 1
-    else:
-        count = 1
+    except Exception:
+        logger.warning(
+            "Rate limiter cache error for key '%s'; failing open.",
+            cache_key,
+            exc_info=True,
+        )
+        return False, 0
 
     retry_after = max(1, (window + 1) * period - now)
     if count > limit:
@@ -126,9 +143,13 @@ class RateLimitMiddleware:
         if not enabled:
             return self.get_response(request)
 
-        # Exempt static assets and media files
+        # Exempt healthcheck, static assets and media files
         path = request.path
-        if path.startswith("/static/") or path.startswith("/media/"):
+        if (
+            path == "/healthz/"
+            or path.startswith("/static/")
+            or path.startswith("/media/")
+        ):
             return self.get_response(request)
 
         identifier = get_client_identifier(request)
@@ -140,10 +161,21 @@ class RateLimitMiddleware:
             "/logout/",
             "/register/",
             "/contas/",
+            "/admin/login/",
+            "/password-reset/",
+            "/resend-verification/",
         )
-        is_auth_route = any(path.startswith(auth_p) for auth_p in auth_paths)
+        strict_post_paths = ("/contact/",)
 
-        if is_auth_route:
+        is_auth_route = any(path.startswith(auth_p) for auth_p in auth_paths)
+        is_strict_route = request.method == "POST" and any(
+            path.startswith(strict_p) for strict_p in strict_post_paths
+        )
+
+        if is_strict_route:
+            rate_setting = getattr(settings, "RATELIMIT_STRICT_RATE", "5/m")
+            group_prefix = "strict"
+        elif is_auth_route:
             rate_setting = getattr(settings, "RATELIMIT_AUTH_RATE", "10/m")
             group_prefix = "auth"
         else:

@@ -87,18 +87,22 @@
     <section class="bg-paper-2 py-24">
         <div class="max-w-5xl mx-auto px-4">
             <h2 class="text-center font-display font-semibold text-3xl sm:text-4xl text-ink mb-12">{% trans "Our Impact in Numbers" %}</h2>
-            <div class="grid grid-cols-1 sm:grid-cols-3 gap-8 text-center">
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-8 text-center">
                 <div>
-                    <p class="text-5xl font-display font-semibold text-accent tabular-nums mb-2">47</p>
-                    <p class="text-ink-3 text-lg font-medium">{% trans "Mission Fields" %}</p>
+                    <p class="text-5xl font-display font-semibold text-accent tabular-nums mb-2">{{ stats.mission_fields_count|default:0 }}</p>
+                    <p class="text-ink-3 text-base sm:text-lg font-medium">{% trans "Mission Fields" %}</p>
                 </div>
                 <div>
-                    <p class="text-5xl font-display font-semibold text-accent tabular-nums mb-2">128</p>
-                    <p class="text-ink-3 text-lg font-medium">{% trans "Registered Missionaries" %}</p>
+                    <p class="text-5xl font-display font-semibold text-accent tabular-nums mb-2">{{ stats.missionaries_count|default:0 }}</p>
+                    <p class="text-ink-3 text-base sm:text-lg font-medium">{% trans "Registered Missionaries" %}</p>
                 </div>
                 <div>
-                    <p class="text-5xl font-display font-semibold text-accent tabular-nums mb-2">84</p>
-                    <p class="text-ink-3 text-lg font-medium">{% trans "Partner Investors" %}</p>
+                    <p class="text-5xl font-display font-semibold text-accent tabular-nums mb-2">{{ stats.investors_count|default:0 }}</p>
+                    <p class="text-ink-3 text-base sm:text-lg font-medium">{% trans "Partner Investors" %}</p>
+                </div>
+                <div>
+                    <p class="text-5xl font-display font-semibold text-accent tabular-nums mb-2">{{ stats.active_adoptions_count|default:0 }}</p>
+                    <p class="text-ink-3 text-base sm:text-lg font-medium">{% trans "Active Adoptions" %}</p>
                 </div>
             </div>
         </div>

@@ -5,6 +5,14 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>{% block title %}AMAE{% endblock %}</title>
+    <meta name="description" content="{% block meta_description %}{% trans 'AMAE connects investors with missionaries across Brazil and worldwide, strengthening missionary work through transparent partnerships.' %}{% endblock %}">
+    <meta property="og:site_name" content="{{ org_settings.short_name|default:'AMAE' }}">
+    <meta property="og:type" content="{% block og_type %}website{% endblock %}">
+    <meta property="og:title" content="{% block og_title %}AMAE{% endblock %}">
+    <meta property="og:description" content="{% block og_description %}{% trans 'AMAE connects investors with missionaries across Brazil and worldwide, strengthening missionary work through transparent partnerships.' %}{% endblock %}">
+    <meta property="og:url" content="{{ request.build_absolute_uri }}">
+    {% block og_image %}{% endblock %}
+    <link rel="canonical" href="{{ request.build_absolute_uri }}">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600;9..144,700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -12,25 +20,30 @@
     <link rel="icon" type="image/png" sizes="64x64" href="{% static 'favicon.png' %}">
     <link rel="apple-touch-icon" sizes="180x180" href="{% static 'apple-touch-icon.png' %}">
     <link rel="stylesheet" href="{% static 'css/output.css' %}">
-    <script src="https://unpkg.com/htmx.org@2.0.4"></script>
+    <script src="{% static 'django_htmx/htmx.min.js' %}" defer></script>
     {% block extra_head %}{% endblock %}
 </head>
 <body class="bg-paper min-h-screen flex flex-col font-body text-ink-3">
-    <nav class="bg-paper/85 backdrop-blur-md shadow-[0_1px_0_rgba(234,223,206,1)] sticky top-0 z-50">
+    <a href="#main-content" class="sr-only focus:not-sr-only focus:absolute focus:top-2 focus:left-2 focus:z-[60] focus:px-4 focus:py-2 focus:bg-accent focus:text-white focus:rounded-md">
+        {% trans "Skip to main content" %}
+    </a>
+    <nav class="bg-paper/85 backdrop-blur-md shadow-[0_1px_0_rgba(234,223,206,1)] sticky top-0 z-50" aria-label="{% trans 'Main navigation' %}">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
             <div class="flex justify-between items-center h-16">
                 <div class="flex items-center flex-shrink-0">
                     <a href="{% url 'home' %}" class="flex items-center flex-shrink-0 mr-3 lg:mr-5 xl:mr-8">
                         <img src="{% static 'images/amae-logo.png' %}" alt="AMAE" class="h-8 sm:h-9 xl:h-10 w-auto">
                     </a>
+                    {% with current_url=request.resolver_match.url_name %}
                     <div class="hidden lg:flex lg:items-center space-x-1 lg:space-x-2 xl:space-x-3">
-                        <a href="{% url 'mission_field_map' %}" class="text-ink-3 hover:text-accent hover:bg-accent-soft/60 px-2 lg:px-2.5 xl:px-3 py-1.5 rounded-md text-xs lg:text-[13px] xl:text-sm font-medium transition-colors whitespace-nowrap">{% trans "Mission Fields" %}</a>
-                        <a href="{% url 'missionary_list' %}" class="text-ink-3 hover:text-accent hover:bg-accent-soft/60 px-2 lg:px-2.5 xl:px-3 py-1.5 rounded-md text-xs lg:text-[13px] xl:text-sm font-medium transition-colors whitespace-nowrap">{% trans "Missionaries" %}</a>
+                        <a href="{% url 'mission_field_map' %}" {% if current_url == 'mission_field_map' or current_url == 'mission_field_detail' %}aria-current="page"{% endif %} class="{% if current_url == 'mission_field_map' or current_url == 'mission_field_detail' %}text-accent bg-accent-soft/60{% else %}text-ink-3 hover:text-accent hover:bg-accent-soft/60{% endif %} px-2 lg:px-2.5 xl:px-3 py-1.5 rounded-md text-xs lg:text-[13px] xl:text-sm font-medium transition-colors whitespace-nowrap">{% trans "Mission Fields" %}</a>
+                        <a href="{% url 'missionary_list' %}" {% if current_url == 'missionary_list' or current_url == 'missionary_detail' %}aria-current="page"{% endif %} class="{% if current_url == 'missionary_list' or current_url == 'missionary_detail' %}text-accent bg-accent-soft/60{% else %}text-ink-3 hover:text-accent hover:bg-accent-soft/60{% endif %} px-2 lg:px-2.5 xl:px-3 py-1.5 rounded-md text-xs lg:text-[13px] xl:text-sm font-medium transition-colors whitespace-nowrap">{% trans "Missionaries" %}</a>
                         <a href="{% url 'page_detail' slug='sobre-nos' %}" class="text-ink-3 hover:text-accent hover:bg-accent-soft/60 px-2 lg:px-2.5 xl:px-3 py-1.5 rounded-md text-xs lg:text-[13px] xl:text-sm font-medium transition-colors whitespace-nowrap">{% trans "About Us" %}</a>
                         <a href="{% url 'page_detail' slug='como-funciona' %}" class="text-ink-3 hover:text-accent hover:bg-accent-soft/60 px-2 lg:px-2.5 xl:px-3 py-1.5 rounded-md text-xs lg:text-[13px] xl:text-sm font-medium transition-colors whitespace-nowrap">{% trans "How It Works" %}</a>
-                        <a href="{% url 'testimonials' %}" class="text-ink-3 hover:text-accent hover:bg-accent-soft/60 px-2 lg:px-2.5 xl:px-3 py-1.5 rounded-md text-xs lg:text-[13px] xl:text-sm font-medium transition-colors whitespace-nowrap">{% trans "Testimonials" %}</a>
-                        <a href="{% url 'contact' %}" class="text-ink-3 hover:text-accent hover:bg-accent-soft/60 px-2 lg:px-2.5 xl:px-3 py-1.5 rounded-md text-xs lg:text-[13px] xl:text-sm font-medium transition-colors whitespace-nowrap">{% trans "Contact" %}</a>
+                        <a href="{% url 'testimonials' %}" {% if current_url == 'testimonials' %}aria-current="page"{% endif %} class="{% if current_url == 'testimonials' %}text-accent bg-accent-soft/60{% else %}text-ink-3 hover:text-accent hover:bg-accent-soft/60{% endif %} px-2 lg:px-2.5 xl:px-3 py-1.5 rounded-md text-xs lg:text-[13px] xl:text-sm font-medium transition-colors whitespace-nowrap">{% trans "Testimonials" %}</a>
+                        <a href="{% url 'contact' %}" {% if current_url == 'contact' %}aria-current="page"{% endif %} class="{% if current_url == 'contact' %}text-accent bg-accent-soft/60{% else %}text-ink-3 hover:text-accent hover:bg-accent-soft/60{% endif %} px-2 lg:px-2.5 xl:px-3 py-1.5 rounded-md text-xs lg:text-[13px] xl:text-sm font-medium transition-colors whitespace-nowrap">{% trans "Contact" %}</a>
                     </div>
+                    {% endwith %}
                 </div>
                 <div class="flex items-center space-x-2 lg:space-x-2.5 xl:space-x-3.5 flex-shrink-0">
                     <!-- Language Selector (Desktop & Tablet) -->
@@ -71,7 +84,12 @@
                     <a href="{% url 'register_missionary' %}" class="btn-blush text-xs lg:text-[13px] xl:text-sm !py-1.5 !px-3 xl:!px-4 hidden sm:inline-flex whitespace-nowrap">{% trans "Missionary" %}</a>
                     {% endif %}
                     <!-- Hamburger button -->
-                    <button onclick="document.getElementById('mobile-menu').classList.toggle('open')" class="lg:hidden p-2 text-ink-3 hover:text-accent transition-colors" aria-label="{% trans 'Menu' %}">
+                    <button type="button"
+                            aria-controls="mobile-menu"
+                            aria-expanded="false"
+                            onclick="var m=document.getElementById('mobile-menu');var open=m.classList.toggle('open');this.setAttribute('aria-expanded',open?'true':'false');"
+                            class="lg:hidden p-2 text-ink-3 hover:text-accent transition-colors"
+                            aria-label="{% trans 'Menu' %}">
                         <svg class="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
                             <path stroke-linecap="round" stroke-linejoin="round" d="M3.75 6.75h16.5M3.75 12h16.5m-16.5 5.25h16.5" />
                         </svg>
@@ -126,7 +144,7 @@
         </div>
     </nav>
 
-    <main class="flex-1">
+    <main id="main-content" class="flex-1">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
             {% block content %}{% endblock %}
         </div>

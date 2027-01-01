@@ -33,8 +33,16 @@ def test_get_client_ip():
     req1 = factory.get("/", REMOTE_ADDR="192.168.1.1")
     assert get_client_ip(req1) == "192.168.1.1"
 
-    req2 = factory.get("/", HTTP_X_FORWARDED_FOR="203.0.113.195, 70.41.3.18")
-    assert get_client_ip(req2) == "203.0.113.195"
+    # With 1 trusted reverse proxy (default), the rightmost XFF entry is the real client IP
+    # appended by the proxy, preventing spoofing via leftmost client-supplied entries.
+    req2 = factory.get("/", HTTP_X_FORWARDED_FOR="1.2.3.4, 70.41.3.18")
+    assert get_client_ip(req2) == "70.41.3.18"
+
+    with override_settings(RATELIMIT_TRUSTED_PROXIES=0):
+        req3 = factory.get(
+            "/", REMOTE_ADDR="10.0.0.5", HTTP_X_FORWARDED_FOR="1.2.3.4, 70.41.3.18"
+        )
+        assert get_client_ip(req3) == "10.0.0.5"
 
 
 def test_is_rate_limited():
@@ -132,3 +140,85 @@ def test_ratelimit_decorator():
     res_blocked = sample_view(req)
     assert res_blocked.status_code == 429
     assert "Retry-After" in res_blocked.headers
+
+
+@pytest.mark.django_db
+@override_settings(RATELIMIT_ENABLE=True, RATELIMIT_GLOBAL_RATE="1/m")
+def test_healthz_endpoint_and_exempt_from_rate_limit(client):
+    for _ in range(3):
+        resp = client.get(reverse("healthz"))
+        assert resp.status_code == 200
+        assert resp.json() == {"status": "ok"}
+
+    ready_resp = client.get(f"{reverse('healthz')}?ready=1")
+    assert ready_resp.status_code == 200
+    assert ready_resp.json() == {"status": "ok"}
+
+
+@pytest.mark.django_db
+@override_settings(RATELIMIT_ENABLE=True, RATELIMIT_AUTH_RATE="1/m")
+def test_admin_login_uses_auth_rate_limit(client):
+    assert client.get("/admin/login/").status_code == 200
+    assert client.get("/admin/login/").status_code == 429
+
+
+@pytest.mark.django_db
+@override_settings(RATELIMIT_ENABLE=True, RATELIMIT_STRICT_RATE="1/m")
+def test_contact_post_uses_strict_rate_limit(client):
+    payload = {
+        "name": "Test",
+        "email": "test@example.com",
+        "subject": "Hi",
+        "message": "Hello",
+    }
+    assert client.post(reverse("contact"), payload).status_code == 302
+    assert client.post(reverse("contact"), payload).status_code == 429
+
+
+def test_rate_limiter_fails_open_when_cache_down():
+    from unittest.mock import patch
+
+    with patch(
+        "amae.middleware.rate_limit.cache.add",
+        side_effect=ConnectionError("redis down"),
+    ):
+        limited, retry_after = is_rate_limited("global", "ip_1.2.3.4", 1, 60)
+        assert limited is False
+        assert retry_after == 0
+
+
+def test_safe_cache_falls_back_on_error():
+    from unittest.mock import patch
+
+    from amae.cache_utils import safe_cache_get_or_set
+
+    with (
+        patch("amae.cache_utils.cache.get", side_effect=ConnectionError("redis down")),
+        patch("amae.cache_utils.cache.set", side_effect=ConnectionError("redis down")),
+    ):
+        result = safe_cache_get_or_set("k", lambda: {"ok": True}, timeout=60)
+        assert result == {"ok": True}
+
+
+@pytest.mark.django_db
+def test_robots_sitemap_and_csp_headers(client, mission_field, missionary):
+    from missions.models import Missionary
+
+    Missionary.objects.create(name="Hidden Missionary", is_public=False)
+
+    home_resp = client.get(reverse("home"))
+    assert home_resp.status_code == 200
+    assert "Content-Security-Policy" in home_resp.headers
+
+    robots_resp = client.get(reverse("robots_txt"))
+    assert robots_resp.status_code == 200
+    body = robots_resp.content.decode()
+    assert "Disallow: /admin/" in body
+    assert "Sitemap:" in body
+
+    sitemap_resp = client.get("/sitemap.xml")
+    assert sitemap_resp.status_code == 200
+    xml = sitemap_resp.content.decode()
+    assert f"/missionaries/{missionary.pk}/" in xml
+    assert f"/mission-fields/{mission_field.pk}/" in xml
+    assert "Hidden Missionary" not in xml

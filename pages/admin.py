@@ -1,6 +1,13 @@
 from django.contrib import admin
 
-from .models import FAQ, ContactMessage, Page, SiteImage, Testimonial
+from .models import (
+    FAQ,
+    ContactMessage,
+    OrganizationSettings,
+    Page,
+    SiteImage,
+    Testimonial,
+)
 
 
 @admin.register(Page)
@@ -48,3 +55,27 @@ class ContactMessageAdmin(admin.ModelAdmin):
     list_filter = ("is_read",)
     search_fields = ("name", "email", "subject", "message")
     readonly_fields = ("name", "email", "subject", "message", "created_at")
+    actions = ("mark_as_read", "mark_as_unread")
+
+    @admin.action(description="Marcar selecionadas como lidas")
+    def mark_as_read(self, request, queryset):
+        updated = queryset.update(is_read=True)
+        self.message_user(request, f"{updated} mensagem(ns) marcada(s) como lida(s).")
+
+    @admin.action(description="Marcar selecionadas como não lidas")
+    def mark_as_unread(self, request, queryset):
+        updated = queryset.update(is_read=False)
+        self.message_user(
+            request, f"{updated} mensagem(ns) marcada(s) como não lida(s)."
+        )
+
+
+@admin.register(OrganizationSettings)
+class OrganizationSettingsAdmin(admin.ModelAdmin):
+    list_display = ("short_name", "name", "cnpj", "email", "updated_at")
+
+    def has_add_permission(self, request):
+        return not OrganizationSettings.objects.exists()
+
+    def has_delete_permission(self, request, obj=None):
+        return False

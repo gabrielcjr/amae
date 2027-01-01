@@ -1,3 +1,7 @@
+from decimal import Decimal
+
+from django.core.exceptions import ValidationError
+from django.core.validators import MaxValueValidator, MinValueValidator
 from django.db import models
 from django.utils.translation import gettext_lazy as _
 
@@ -53,10 +57,17 @@ class Transaction(models.Model):
         _("Amount (R$)"),
         max_digits=10,
         decimal_places=2,
+        validators=[MinValueValidator(Decimal("0.01"))],
     )
     date = models.DateField(_("Date"))
-    reference_month = models.PositiveIntegerField(_("Reference month"))
-    reference_year = models.PositiveIntegerField(_("Reference year"))
+    reference_month = models.PositiveIntegerField(
+        _("Reference month"),
+        validators=[MinValueValidator(1), MaxValueValidator(12)],
+    )
+    reference_year = models.PositiveIntegerField(
+        _("Reference year"),
+        validators=[MinValueValidator(2000), MaxValueValidator(2100)],
+    )
     notes = models.TextField(_("Notes"), blank=True)
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
@@ -65,19 +76,27 @@ class Transaction(models.Model):
         ordering = ["-date", "-created_at"]
         verbose_name = _("Transaction")
         verbose_name_plural = _("Transactions")
+        indexes = [
+            models.Index(fields=["type", "reference_year", "reference_month"]),
+            models.Index(fields=["type", "adoption"]),
+            models.Index(fields=["date"]),
+        ]
 
     def __str__(self):
         return f"{self.get_type_display()} - {self.description} - R$ {self.amount}"
 
     def clean(self):
         super().clean()
+        errors = {}
         if self.type and self.category_id:
             if self.type != self.category.type:
-                from django.core.exceptions import ValidationError
-
-                raise ValidationError(
-                    {"type": _("Transaction type must match the category type.")}
-                )
+                errors["type"] = _("Transaction type must match the category type.")
+        if self.amount is not None and self.amount <= 0:
+            errors["amount"] = _("Amount must be greater than zero.")
+        if self.reference_month is not None and not (1 <= self.reference_month <= 12):
+            errors["reference_month"] = _("Reference month must be between 1 and 12.")
+        if errors:
+            raise ValidationError(errors)
 
     def save(self, *args, **kwargs):
         self.clean()

@@ -47,8 +47,13 @@
 <body>
 
 <div class="header">
-  <h1>AGÊNCIA MISSIONÁRIA DE AMPARO AOS EXCLUÍDOS</h1>
-  <div class="sub">CNPJ: 55.934.659/0001-07 &nbsp;|&nbsp; AG. 3128-3 &nbsp;|&nbsp; C/C. 109.277-4 &nbsp;|&nbsp; Banco do Brasil</div>
+  <h1>{{ org_settings.name|upper }}</h1>
+  <div class="sub">
+    {% if org_settings.cnpj %}CNPJ: {{ org_settings.cnpj }}{% endif %}
+    {% if org_settings.bank_agency %} &nbsp;|&nbsp; AG. {{ org_settings.bank_agency }}{% endif %}
+    {% if org_settings.bank_account %} &nbsp;|&nbsp; C/C. {{ org_settings.bank_account }}{% endif %}
+    {% if org_settings.bank_name %} &nbsp;|&nbsp; {{ org_settings.bank_name }}{% endif %}
+  </div>
 </div>
 
 <div class="title">RELATÓRIO FINANCEIRO</div>

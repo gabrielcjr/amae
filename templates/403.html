@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+{% load i18n %}
+
+{% block title %}403 - {% trans "Access Denied" %} - AMAE{% endblock %}
+
+{% block content %}
+<div class="max-w-lg mx-auto py-16 text-center">
+    <div class="card-devotional p-10">
+        <p class="eyebrow">403</p>
+        <h1 class="text-h1 font-display font-semibold text-ink mb-3">{% trans "Access Denied" %}</h1>
+        <p class="text-ink-3 mb-8">
+            {% trans "You do not have permission to access this resource." %}
+        </p>
+        <a href="{% url 'home' %}" class="btn-gold">{% trans "Back to home" %}</a>
+    </div>
+</div>
+{% endblock %}

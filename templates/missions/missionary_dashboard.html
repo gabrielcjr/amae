@@ -6,12 +6,22 @@
 {% block content %}
 <div class="-mx-4 sm:-mx-6 lg:-mx-8 -mt-8 mb-10">
     <div class="section-header">
-        <h1>{% trans "Missionary Dashboard" %}</h1>
-        {% if missionary %}
-        <p>{% blocktrans with name=missionary.name %}Hello, {{ name }} — choose the fields where you want to serve{% endblocktrans %}</p>
-        {% else %}
-        <p>{% trans "Your missionary profile is not yet linked" %}</p>
-        {% endif %}
+        <div class="flex flex-wrap items-center justify-between gap-4">
+            <div>
+                <h1>{% trans "Missionary Dashboard" %}</h1>
+                {% if missionary %}
+                <p>{% blocktrans with name=missionary.name %}Hello, {{ name }} — choose the fields where you want to serve{% endblocktrans %}</p>
+                {% else %}
+                <p>{% trans "Your missionary profile is not yet linked" %}</p>
+                {% endif %}
+            </div>
+            {% if missionary %}
+            <div class="flex flex-wrap gap-2">
+                <a href="{% url 'missionary_profile_edit' %}" class="btn-ghost !py-2 !px-4 text-sm">{% trans "Edit Profile" %}</a>
+                <a href="{% url 'password_change' %}" class="btn-ghost !py-2 !px-4 text-sm">{% trans "Change Password" %}</a>
+            </div>
+            {% endif %}
+        </div>
     </div>
 </div>
 
@@ -22,6 +32,23 @@
         {{ message }}
     </div>
     {% endfor %}
+</div>
+{% endif %}
+
+{% if missionary and not email_verified %}
+<div class="alert alert-info mb-6 flex flex-wrap items-center justify-between gap-3">
+    <span>{% trans "Please confirm your email address using the link we sent to your inbox." %}</span>
+    <form method="post" action="{% url 'resend_verification' %}">
+        {% csrf_token %}
+        <button type="submit" class="btn-gold !py-1.5 !px-3 text-xs">{% trans "Resend verification email" %}</button>
+    </form>
+</div>
+{% endif %}
+
+{% if missionary and not missionary.is_public %}
+<div class="alert alert-info mb-6 flex flex-wrap items-center justify-between gap-3">
+    <span>{% trans "Your missionary profile is currently private and not visible in the public directory." %}</span>
+    <a href="{% url 'missionary_profile_edit' %}" class="btn-ghost !py-1.5 !px-3 text-xs">{% trans "Make profile public" %}</a>
 </div>
 {% endif %}
 
@@ -36,6 +63,99 @@
 </div>
 {% else %}
 
+<!-- Supporters summary -->
+<section class="mb-10">
+    <div class="card-feature bg-accent-soft/30 mb-4">
+        <p class="eyebrow">{% trans "Active monthly support" %}</p>
+        <p class="text-4xl font-display font-semibold text-ink mt-2 tabular-nums">R$ {{ total_monthly_support|floatformat:2 }}</p>
+        <p class="text-sm text-ink-4 mt-1">{% blocktrans count counter=active_supporters|length %}{{ counter }} active supporter{% plural %}{{ counter }} active supporters{% endblocktrans %}</p>
+    </div>
+
+    {% if active_supporters %}
+    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+        {% for adoption in active_supporters %}
+        <div class="card-devotional p-5">
+            <div class="flex items-center justify-between mb-1">
+                <h3 class="font-display text-lg font-semibold text-ink">{{ adoption.investor.get_display_name }}</h3>
+                <span class="badge badge-success">{% trans "Active" %}</span>
+            </div>
+            {% if adoption.mission_field %}
+            <p class="text-sm text-ink-4">{{ adoption.mission_field.name }}</p>
+            {% endif %}
+            <p class="text-xl font-body font-bold text-accent mt-2 tabular-nums">R$ {{ adoption.monthly_value|floatformat:2 }}<span class="text-xs text-ink-4 font-normal">/{% trans "month" %}</span></p>
+            <p class="text-xs text-ink-4 mt-1">{% trans "Since" %} {{ adoption.start_date|date:"d/m/Y" }}</p>
+        </div>
+        {% endfor %}
+    </div>
+    {% endif %}
+</section>
+
+<!-- Field Updates (Publish & List) -->
+<section class="mb-10">
+    <h2 class="font-display text-h3 font-semibold text-ink mb-4">{% trans "Field Updates" %}</h2>
+    <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+        <div class="card-devotional p-6">
+            <h3 class="font-display text-lg font-semibold text-ink mb-4">{% trans "Publish New Update" %}</h3>
+            <form method="post" action="{% url 'create_field_update' %}" enctype="multipart/form-data" class="space-y-3">
+                {% csrf_token %}
+                <div>
+                    <label for="id_title" class="label">{{ update_form.title.label }}</label>
+                    {{ update_form.title }}
+                </div>
+                <div>
+                    <label for="id_mission_field" class="label">{{ update_form.mission_field.label }}</label>
+                    {{ update_form.mission_field }}
+                </div>
+                <div>
+                    <label for="id_content" class="label">{{ update_form.content.label }}</label>
+                    {{ update_form.content }}
+                </div>
+                <div>
+                    <label for="id_prayer_requests" class="label">{{ update_form.prayer_requests.label }}</label>
+                    {{ update_form.prayer_requests }}
+                </div>
+                <div>
+                    <label for="id_photo" class="label">{{ update_form.photo.label }}</label>
+                    {{ update_form.photo }}
+                </div>
+                <div class="flex items-center gap-2 pt-1">
+                    {{ update_form.is_public }}
+                    <label for="id_is_public" class="text-sm text-ink">{{ update_form.is_public.label }}</label>
+                </div>
+                <button type="submit" class="btn-gold w-full !py-2 text-sm">{% trans "Publish update" %}</button>
+            </form>
+        </div>
+
+        <div class="lg:col-span-2 space-y-4">
+            {% for update in updates %}
+            <article class="card-devotional p-5">
+                <div class="flex items-start justify-between gap-3">
+                    <div>
+                        <h3 class="font-display text-lg font-semibold text-ink">{{ update.title }}</h3>
+                        <p class="text-xs text-ink-4 mt-0.5">
+                            {{ update.created_at|date:"d/m/Y" }}{% if update.mission_field %} &middot; {{ update.mission_field.name }}{% endif %}
+                            {% if not update.is_public %} &middot; <span class="badge badge-neutral">{% trans "Supporters only" %}</span>{% endif %}
+                        </p>
+                    </div>
+                    <form method="post" action="{% url 'delete_field_update' update.pk %}" onsubmit="return confirm('{% trans 'Delete this field update?' %}');">
+                        {% csrf_token %}
+                        <button type="submit" class="btn-outline !py-1 !px-2.5 text-xs">{% trans "Delete" %}</button>
+                    </form>
+                </div>
+                <p class="text-sm text-ink-3 mt-3">{{ update.content|truncatewords:40 }}</p>
+                {% if update.prayer_requests %}
+                <p class="text-xs text-accent mt-2"><strong>{% trans "Prayer requests" %}:</strong> {{ update.prayer_requests }}</p>
+                {% endif %}
+            </article>
+            {% empty %}
+            <div class="card-devotional p-8 text-center">
+                <p class="text-ink-4 text-sm">{% trans "You haven't published any field updates yet. Share news and prayer requests with your supporters!" %}</p>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+</section>
+
 <section class="mb-10">
     <h2 class="font-display text-h3 font-semibold text-ink mb-4">{% trans "Fields Where You Serve" %}</h2>
     {% if approved_fields %}
@@ -43,7 +163,7 @@
         {% for field in approved_fields %}
         <div class="card-devotional p-5">
             <div class="flex items-center justify-between mb-2">
-                <h3 class="font-display text-h3 font-semibold text-ink">{{ field.name }}</h3>
+                <a href="{% url 'mission_field_detail' field.pk %}" class="font-display text-h3 font-semibold text-ink hover:text-accent">{{ field.name }}</a>
                 <span class="badge badge-success">{% trans "Active" %}</span>
             </div>
             <p class="text-sm text-ink-4">
@@ -74,7 +194,7 @@
                 {% if req.mission_field.region %}{{ req.mission_field.region }} - {% endif %}{{ req.mission_field.state }}
             </p>
             <p class="text-xs text-ink-4 mt-2">{% trans "Sent on" %} {{ req.created_at|date:"d/m/Y" }}</p>
-            <form method="post" action="{% url 'cancel_field_request' req.pk %}" class="mt-4">
+            <form method="post" action="{% url 'cancel_field_request' req.pk %}" class="mt-4" onsubmit="return confirm('{% trans 'Cancel this field request?' %}');">
                 {% csrf_token %}
                 <button type="submit" class="btn-outline w-full !py-2 text-sm">{% trans "Cancel request" %}</button>
             </form>
@@ -109,7 +229,7 @@
         {% for field in available_fields %}
         <div class="card-devotional p-5">
             <div class="flex items-center justify-between mb-2">
-                <h3 class="font-display text-h3 font-semibold text-ink">{{ field.name }}</h3>
+                <a href="{% url 'mission_field_detail' field.pk %}" class="font-display text-h3 font-semibold text-ink hover:text-accent">{{ field.name }}</a>
                 <span class="badge {% if field.status == 'assisted' %}badge-success{% elif field.status == 'partially_assisted' %}badge-warning{% else %}badge-danger{% endif %}">
                     {{ field.get_status_display }}
                 </span>
@@ -120,7 +240,9 @@
             {% if field.description %}
             <p class="text-sm text-ink-3 mt-2">{{ field.description|truncatewords:20 }}</p>
             {% endif %}
-            <p class="text-xs text-ink-4 mt-2">{{ field.locations.count }} {% if field.locations.count == 1 %}{% trans "location" %}{% else %}{% trans "locations" %}{% endif %}</p>
+            {% with loc_count=field.locations.all|length %}
+            <p class="text-xs text-ink-4 mt-2">{{ loc_count }} {% if loc_count == 1 %}{% trans "location" %}{% else %}{% trans "locations" %}{% endif %}</p>
+            {% endwith %}
             <form method="post" action="{% url 'request_mission_field' field.pk %}" class="mt-4">
                 {% csrf_token %}
                 <textarea name="message" rows="2" placeholder="{% trans 'Optional message...' %}" class="input-devotional text-sm"></textarea>

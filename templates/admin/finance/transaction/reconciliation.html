@@ -1,0 +1,100 @@
+{% extends "admin/base_site.html" %}
+{% load i18n %}
+
+{% block content %}
+<div style="max-width: 1100px;">
+    <p><a href="{% url 'admin:finance_transaction_changelist' %}">&larr; {% trans "Back to Transactions" %}</a></p>
+
+    <form method="get" style="display: flex; gap: 12px; align-items: end; margin: 16px 0 24px; padding: 14px; background: #f8f9fa; border: 1px solid #dee2e6; border-radius: 6px;">
+        <div>
+            <label for="id_month" style="display: block; font-weight: bold; font-size: 12px;">{% trans "Reference month" %}</label>
+            <select name="month" id="id_month" style="padding: 6px 10px;">
+                {% for num, label in months %}
+                <option value="{{ num }}" {% if num == month %}selected{% endif %}>{{ num|stringformat:"02d" }} - {{ label|capfirst }}</option>
+                {% endfor %}
+            </select>
+        </div>
+        <div>
+            <label for="id_year" style="display: block; font-weight: bold; font-size: 12px;">{% trans "Reference year" %}</label>
+            <input type="number" name="year" id="id_year" value="{{ year }}" min="2000" max="2100" style="padding: 6px 10px; width: 100px;">
+        </div>
+        <button type="submit" class="button" style="padding: 7px 16px;">{% trans "Filter" %}</button>
+    </form>
+
+    <div style="display: flex; gap: 24px; padding: 15px; background: #f8f9fa; border: 1px solid #dee2e6; border-radius: 8px; margin-bottom: 20px;">
+        <div>
+            <strong style="color: #666; font-size: 11px; text-transform: uppercase;">{% trans "Expected" %}</strong>
+            <div style="font-size: 20px; font-weight: bold;">{{ expected_total }}</div>
+        </div>
+        <div>
+            <strong style="color: #666; font-size: 11px; text-transform: uppercase;">{% trans "Received" %} ({{ paid_count }})</strong>
+            <div style="font-size: 20px; font-weight: bold; color: #28a745;">{{ received_total }}</div>
+        </div>
+        <div>
+            <strong style="color: #666; font-size: 11px; text-transform: uppercase;">{% trans "Pending" %} ({{ pending_count }})</strong>
+            <div style="font-size: 20px; font-weight: bold; color: #dc3545;">{{ pending_total }}</div>
+        </div>
+    </div>
+
+    <form method="post">
+        {% csrf_token %}
+        <input type="hidden" name="month" value="{{ month }}">
+        <input type="hidden" name="year" value="{{ year }}">
+
+        {% if can_add and pending_count > 0 %}
+        <div style="display: flex; gap: 12px; align-items: center; margin-bottom: 16px;">
+            <label for="id_category_id"><strong>{% trans "Income category" %}:</strong></label>
+            <select name="category_id" id="id_category_id" required style="padding: 6px 10px;">
+                {% for cat in income_categories %}
+                <option value="{{ cat.pk }}">{{ cat.name }}</option>
+                {% endfor %}
+            </select>
+            <button type="submit" class="default" style="padding: 8px 16px; cursor: pointer;">
+                {% trans "Generate transactions for selected" %}
+            </button>
+        </div>
+        {% endif %}
+
+        <table style="width: 100%; border-collapse: collapse;">
+            <thead>
+                <tr>
+                    <th style="text-align: left; padding: 8px; border-bottom: 2px solid #dee2e6;"></th>
+                    <th style="text-align: left; padding: 8px; border-bottom: 2px solid #dee2e6;">{% trans "Investor" %}</th>
+                    <th style="text-align: left; padding: 8px; border-bottom: 2px solid #dee2e6;">{% trans "Missionary" %}</th>
+                    <th style="text-align: left; padding: 8px; border-bottom: 2px solid #dee2e6;">{% trans "Mission Field" %}</th>
+                    <th style="text-align: right; padding: 8px; border-bottom: 2px solid #dee2e6;">{% trans "Monthly amount (R$)" %}</th>
+                    <th style="text-align: right; padding: 8px; border-bottom: 2px solid #dee2e6;">{% trans "Received" %}</th>
+                    <th style="text-align: center; padding: 8px; border-bottom: 2px solid #dee2e6;">{% trans "Status" %}</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for row in rows %}
+                <tr>
+                    <td style="padding: 8px; border-bottom: 1px solid #eee;">
+                        {% if not row.is_paid and can_add %}
+                        <input type="checkbox" name="adoption_ids" value="{{ row.adoption.pk }}" checked>
+                        {% endif %}
+                    </td>
+                    <td style="padding: 8px; border-bottom: 1px solid #eee;">{{ row.adoption.investor.name }}</td>
+                    <td style="padding: 8px; border-bottom: 1px solid #eee;">{{ row.adoption.missionary.name }}</td>
+                    <td style="padding: 8px; border-bottom: 1px solid #eee;">{% if row.adoption.mission_field %}{{ row.adoption.mission_field.name }}{% else %}-{% endif %}</td>
+                    <td style="padding: 8px; border-bottom: 1px solid #eee; text-align: right;">{{ row.expected_brl }}</td>
+                    <td style="padding: 8px; border-bottom: 1px solid #eee; text-align: right;">{{ row.received_brl }}</td>
+                    <td style="padding: 8px; border-bottom: 1px solid #eee; text-align: center;">
+                        {% if row.is_paid %}
+                        <span style="color: #28a745; font-weight: bold;">{% trans "Paid" %}</span>
+                        {% else %}
+                        <span style="color: #dc3545; font-weight: bold;">{% trans "Pending" %}</span>
+                        {% endif %}
+                    </td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="7" style="padding: 20px; text-align: center; color: #888;">{% trans "No active adoptions found." %}</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </form>
+</div>
+{% endblock %}

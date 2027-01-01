@@ -1,6 +1,15 @@
+from decimal import Decimal
+
 from django.conf import settings
+from django.core.exceptions import ValidationError
+from django.core.validators import MaxValueValidator, MinValueValidator
 from django.db import models
+from django.db.models import Q
+from django.db.models.signals import m2m_changed, post_delete, pre_save
+from django.dispatch import receiver
 from django.utils.translation import gettext_lazy as _
+
+from amae.images import delete_file_safely, validate_image_file
 
 from .countries import COUNTRY_CHOICES
 
@@ -80,6 +89,10 @@ class MissionField(models.Model):
 
     class Meta:
         ordering = ["name"]
+        indexes = [
+            models.Index(fields=["status", "region", "state"]),
+            models.Index(fields=["country", "status"]),
+        ]
 
     def __str__(self):
         return self.name
@@ -127,8 +140,22 @@ class Location(models.Model):
         related_name="locations",
     )
     name = models.CharField(max_length=200)
-    latitude = models.DecimalField(max_digits=9, decimal_places=6)
-    longitude = models.DecimalField(max_digits=9, decimal_places=6)
+    latitude = models.DecimalField(
+        max_digits=9,
+        decimal_places=6,
+        validators=[
+            MinValueValidator(Decimal("-90")),
+            MaxValueValidator(Decimal("90")),
+        ],
+    )
+    longitude = models.DecimalField(
+        max_digits=9,
+        decimal_places=6,
+        validators=[
+            MinValueValidator(Decimal("-180")),
+            MaxValueValidator(Decimal("180")),
+        ],
+    )
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
 
@@ -155,7 +182,12 @@ class Missionary(models.Model):
     state = models.CharField(
         _("State"), max_length=2, choices=BrazilianState.choices, blank=True
     )
-    photo = models.ImageField(_("Photo"), upload_to="missionaries/", blank=True)
+    photo = models.ImageField(
+        _("Photo"),
+        upload_to="missionaries/",
+        blank=True,
+        validators=[validate_image_file],
+    )
     mission_fields = models.ManyToManyField(
         MissionField,
         related_name="missionaries",
@@ -174,6 +206,10 @@ class Missionary(models.Model):
         verbose_name = _("Missionary")
         verbose_name_plural = _("Missionaries")
         ordering = ["name"]
+        indexes = [
+            models.Index(fields=["is_public", "state"]),
+            models.Index(fields=["is_public", "name"]),
+        ]
 
     def __str__(self):
         return self.name
@@ -257,6 +293,7 @@ class Adoption(models.Model):
         max_digits=10,
         decimal_places=2,
         default=0,
+        validators=[MinValueValidator(Decimal("0.00"))],
     )
     start_date = models.DateField(_("Start date"))
     end_date = models.DateField(_("End date"), null=True, blank=True)
@@ -273,9 +310,31 @@ class Adoption(models.Model):
         verbose_name = _("Adoption")
         verbose_name_plural = _("Adoptions")
         ordering = ["-start_date"]
+        indexes = [
+            models.Index(fields=["status", "missionary"]),
+            models.Index(fields=["status", "investor"]),
+            models.Index(fields=["status", "mission_field"]),
+        ]
+        constraints = [
+            models.UniqueConstraint(
+                fields=["investor", "missionary", "mission_field"],
+                condition=Q(status__in=["pending", "active"]),
+                name="unique_open_adoption_per_field",
+            ),
+        ]
 
     def __str__(self):
         return f"{self.investor.name} -> {self.missionary.name}"
+
+    def clean(self):
+        super().clean()
+        errors = {}
+        if self.monthly_value is not None and self.monthly_value < 0:
+            errors["monthly_value"] = _("Monthly amount cannot be negative.")
+        if self.start_date and self.end_date and self.end_date < self.start_date:
+            errors["end_date"] = _("End date cannot be earlier than start date.")
+        if errors:
+            raise ValidationError(errors)
 
     def update_related_mission_fields(self):
         fields = set()
@@ -291,13 +350,28 @@ class Adoption(models.Model):
             MissionField.objects.filter(pk=field.pk).update(status=field.status)
 
     def save(self, *args, **kwargs):
+        update_fields = kwargs.get("update_fields")
+        status_relevant_fields = {
+            "status",
+            "mission_field",
+            "mission_field_id",
+            "missionary",
+            "missionary_id",
+        }
+        needs_status_recalc = update_fields is None or bool(
+            set(update_fields) & status_relevant_fields
+        )
+
         old_mission_field_id = None
-        if self.pk:
+        if self.pk and needs_status_recalc:
             old_instance = Adoption.objects.filter(pk=self.pk).first()
             if old_instance:
                 old_mission_field_id = old_instance.mission_field_id
 
         super().save(*args, **kwargs)
+
+        if not needs_status_recalc:
+            return
 
         self.update_related_mission_fields()
 
@@ -308,21 +382,6 @@ class Adoption(models.Model):
                 MissionField.objects.filter(pk=old_field.pk).update(
                     status=old_field.status
                 )
-
-    def delete(self, *args, **kwargs):
-        fields = set()
-        if self.mission_field_id:
-            fields.add(self.mission_field)
-        else:
-            if self.missionary_id:
-                for field in self.missionary.mission_fields.all():
-                    fields.add(field)
-
-        super().delete(*args, **kwargs)
-
-        for field in fields:
-            field.status = field.get_calculated_status()
-            MissionField.objects.filter(pk=field.pk).update(status=field.status)
 
 
 class MissionFieldRequest(models.Model):
@@ -410,3 +469,132 @@ class MissionFieldRequest(models.Model):
             field = self.mission_field
             field.status = field.get_calculated_status()
             MissionField.objects.filter(pk=field.pk).update(status=field.status)
+
+
+class FieldUpdate(models.Model):
+    missionary = models.ForeignKey(
+        Missionary,
+        on_delete=models.CASCADE,
+        related_name="updates",
+        verbose_name=_("Missionary"),
+    )
+    mission_field = models.ForeignKey(
+        MissionField,
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        related_name="updates",
+        verbose_name=_("Mission Field"),
+    )
+    title = models.CharField(_("Title"), max_length=200)
+    content = models.TextField(_("Update content"))
+    prayer_requests = models.TextField(_("Prayer requests"), blank=True)
+    photo = models.ImageField(
+        _("Photo"),
+        upload_to="field_updates/",
+        blank=True,
+        validators=[validate_image_file],
+    )
+    is_public = models.BooleanField(
+        _("Visible publicly"),
+        default=True,
+        help_text=_(
+            "If unchecked, only investors supporting this missionary can see this update"
+        ),
+    )
+    created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        ordering = ["-created_at"]
+        verbose_name = _("Field Update")
+        verbose_name_plural = _("Field Updates")
+        indexes = [
+            models.Index(fields=["missionary", "-created_at"]),
+            models.Index(fields=["mission_field", "is_public", "-created_at"]),
+        ]
+
+    def __str__(self):
+        return f"{self.title} - {self.missionary.name}"
+
+
+def _recalculate_mission_fields(field_ids):
+    for field in MissionField.objects.filter(pk__in=field_ids):
+        new_status = field.get_calculated_status()
+        if field.status != new_status:
+            MissionField.objects.filter(pk=field.pk).update(status=new_status)
+
+
+@receiver(post_delete, sender=Adoption)
+def _recalculate_status_on_adoption_delete(sender, instance, **kwargs):
+    """Ensure MissionField.status stays consistent on single and bulk Adoption deletes."""
+    if instance.mission_field_id:
+        _recalculate_mission_fields([instance.mission_field_id])
+    elif instance.missionary_id:
+        field_ids = list(
+            MissionField.objects.filter(
+                missionaries__pk=instance.missionary_id
+            ).values_list("pk", flat=True)
+        )
+        if field_ids:
+            _recalculate_mission_fields(field_ids)
+
+
+@receiver(m2m_changed, sender=Missionary.mission_fields.through)
+def _recalculate_status_on_missionary_fields_change(
+    sender, instance, action, reverse, pk_set, **kwargs
+):
+    """Ensure MissionField.status stays consistent when Missionary.mission_fields changes."""
+    if action == "pre_clear":
+        if reverse:
+            instance._cleared_field_ids = [instance.pk]
+        else:
+            instance._cleared_field_ids = list(
+                instance.mission_fields.values_list("pk", flat=True)
+            )
+    elif action == "post_clear":
+        field_ids = getattr(instance, "_cleared_field_ids", None)
+        if field_ids:
+            _recalculate_mission_fields(field_ids)
+            del instance._cleared_field_ids
+    elif action in ("post_add", "post_remove"):
+        if reverse:
+            _recalculate_mission_fields([instance.pk])
+        elif pk_set:
+            _recalculate_mission_fields(pk_set)
+
+
+@receiver(pre_save, sender=Missionary)
+def _cleanup_replaced_missionary_photo(sender, instance, **kwargs):
+    if not instance.pk:
+        return
+    old = Missionary.objects.filter(pk=instance.pk).only("photo").first()
+    if (
+        old
+        and old.photo
+        and old.photo.name != (instance.photo.name if instance.photo else "")
+    ):
+        delete_file_safely(old.photo)
+
+
+@receiver(post_delete, sender=Missionary)
+def _cleanup_deleted_missionary_photo(sender, instance, **kwargs):
+    delete_file_safely(instance.photo)
+
+
+@receiver(pre_save, sender=FieldUpdate)
+def _cleanup_replaced_update_photo(sender, instance, **kwargs):
+    if not instance.pk:
+        return
+    old = FieldUpdate.objects.filter(pk=instance.pk).only("photo").first()
+    if (
+        old
+        and old.photo
+        and old.photo.name != (instance.photo.name if instance.photo else "")
+    ):
+        delete_file_safely(old.photo)
+
+
+@receiver(post_delete, sender=FieldUpdate)
+def _cleanup_deleted_update_photo(sender, instance, **kwargs):
+    delete_file_safely(instance.photo)

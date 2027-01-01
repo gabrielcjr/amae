@@ -33,6 +33,16 @@ spec:
           ports:
             - containerPort: 5432
               name: postgres
+          livenessProbe:
+            exec:
+              command: ["pg_isready", "-U", "amae", "-d", "amae"]
+            initialDelaySeconds: 15
+            periodSeconds: 20
+          readinessProbe:
+            exec:
+              command: ["pg_isready", "-U", "amae", "-d", "amae"]
+            initialDelaySeconds: 5
+            periodSeconds: 10
           resources:
             requests:
               cpu: 50m
@@ -89,6 +99,16 @@ spec:
           ports:
             - containerPort: 6379
               name: redis
+          livenessProbe:
+            exec:
+              command: ["redis-cli", "ping"]
+            initialDelaySeconds: 10
+            periodSeconds: 20
+          readinessProbe:
+            exec:
+              command: ["redis-cli", "ping"]
+            initialDelaySeconds: 5
+            periodSeconds: 10
           resources:
             requests:
               cpu: 10m
@@ -111,6 +131,17 @@ spec:
       port: 6379
       targetPort: 6379
 ---
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: amae-media
+  namespace: amae
+spec:
+  accessModes: ["ReadWriteOnce"]
+  resources:
+    requests:
+      storage: 2Gi
+---
 apiVersion: apps/v1
 kind: Deployment
 metadata:
@@ -118,6 +149,8 @@ metadata:
   namespace: amae
 spec:
   replicas: 1
+  strategy:
+    type: Recreate
   revisionHistoryLimit: 3
   selector:
     matchLabels:
@@ -127,6 +160,23 @@ spec:
       labels:
         app: web
     spec:
+      securityContext:
+        fsGroup: 1000
+      initContainers:
+        - name: migrate
+          image: gacarneirojrx/amae:652524a49b5508f00ddc86588c596f10e57850ef
+          imagePullPolicy: Always
+          command: ["python", "manage.py", "migrate", "--noinput"]
+          envFrom:
+            - secretRef:
+                name: amae-secret
+          resources:
+            requests:
+              cpu: 50m
+              memory: 128Mi
+            limits:
+              cpu: 300m
+              memory: 256Mi
       containers:
         - name: web
           image: gacarneirojrx/amae:17c0cac9e7c8bba636e1015cbb2db5b20d8a594c
@@ -142,6 +192,9 @@ spec:
           ports:
             - containerPort: 8000
               name: http
+          volumeMounts:
+            - name: media-data
+              mountPath: /app/media
           resources:
             requests:
               cpu: 50m
@@ -151,7 +204,7 @@ spec:
               memory: 512Mi
           livenessProbe:
             httpGet:
-              path: /
+              path: /healthz/
               port: 8000
               httpHeaders:
                 - name: Host
@@ -160,13 +213,17 @@ spec:
             periodSeconds: 20
           readinessProbe:
             httpGet:
-              path: /
+              path: /healthz/?ready=1
               port: 8000
               httpHeaders:
                 - name: Host
                   value: localhost
             initialDelaySeconds: 5
             periodSeconds: 10
+      volumes:
+        - name: media-data
+          persistentVolumeClaim:
+            claimName: amae-media
 ---
 apiVersion: v1
 kind: Service

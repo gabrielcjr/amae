@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+{% load i18n %}
+
+{% block title %}404 - {% trans "Page Not Found" %} - AMAE{% endblock %}
+
+{% block content %}
+<div class="max-w-lg mx-auto py-16 text-center">
+    <div class="card-devotional p-10">
+        <p class="eyebrow">404</p>
+        <h1 class="text-h1 font-display font-semibold text-ink mb-3">{% trans "Page Not Found" %}</h1>
+        <p class="text-ink-3 mb-8">
+            {% trans "The page you are looking for may have been moved or no longer exists." %}
+        </p>
+        <div class="flex flex-wrap justify-center gap-3">
+            <a href="{% url 'home' %}" class="btn-gold">{% trans "Back to home" %}</a>
+            <a href="{% url 'mission_field_map' %}" class="btn-ghost">{% trans "View Mission Fields" %}</a>
+        </div>
+    </div>
+</div>
+{% endblock %}

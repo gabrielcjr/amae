@@ -18,15 +18,23 @@
             {{ finance_summary.balance }}
         </div>
     </div>
-    <div style="border-left: 2px solid #dee2e6; padding-left: 30px; margin-left: auto; display: flex; gap: 10px;">
+    <div style="border-left: 2px solid #dee2e6; padding-left: 30px; margin-left: auto; display: flex; flex-wrap: wrap; gap: 10px;">
         <a href="{% url 'admin:finance_transaction_report' %}{% if request.GET.urlencode %}?{{ request.GET.urlencode }}{% endif %}"
            target="_blank"
-           style="display: inline-block; padding: 10px 20px; background: #417690; color: #fff; border-radius: 4px; text-decoration: none; font-size: 13px; font-weight: bold;">
+           style="display: inline-block; padding: 10px 16px; background: #417690; color: #fff; border-radius: 4px; text-decoration: none; font-size: 13px; font-weight: bold;">
             {% trans "Detailed Report" %}
         </a>
         <a href="{% url 'admin:finance_transaction_general_report' %}{% if request.GET.urlencode %}?{{ request.GET.urlencode }}{% endif %}"
-           style="display: inline-block; padding: 10px 20px; background: #28a745; color: #fff; border-radius: 4px; text-decoration: none; font-size: 13px; font-weight: bold;">
+           style="display: inline-block; padding: 10px 16px; background: #28a745; color: #fff; border-radius: 4px; text-decoration: none; font-size: 13px; font-weight: bold;">
             {% trans "General Report" %}
+        </a>
+        <a href="{% url 'admin:finance_transaction_export_csv' %}{% if request.GET.urlencode %}?{{ request.GET.urlencode }}{% endif %}"
+           style="display: inline-block; padding: 10px 16px; background: #6c757d; color: #fff; border-radius: 4px; text-decoration: none; font-size: 13px; font-weight: bold;">
+            {% trans "Export CSV" %}
+        </a>
+        <a href="{% url 'admin:finance_transaction_reconciliation' %}"
+           style="display: inline-block; padding: 10px 16px; background: #b47b3c; color: #fff; border-radius: 4px; text-decoration: none; font-size: 13px; font-weight: bold;">
+            {% trans "Monthly Reconciliation" %}
         </a>
     </div>
 </div>
