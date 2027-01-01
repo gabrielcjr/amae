@@ -164,7 +164,7 @@ spec:
         fsGroup: 1000
       initContainers:
         - name: migrate
-          image: gacarneirojrx/amae:fb5b61b9992e8181cd4d1767a6824ab3fa7a9f45
+          image: gacarneirojrx/amae:d93ee35a69019da9ef52a62efdbf5ede23785faf
           imagePullPolicy: Always
           command: ["python", "manage.py", "migrate", "--noinput"]
           envFrom:
@@ -179,7 +179,7 @@ spec:
               memory: 256Mi
       containers:
         - name: web
-          image: gacarneirojrx/amae:fb5b61b9992e8181cd4d1767a6824ab3fa7a9f45
+          image: gacarneirojrx/amae:d93ee35a69019da9ef52a62efdbf5ede23785faf
           imagePullPolicy: Always
           envFrom:
             - secretRef:
