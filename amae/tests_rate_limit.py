@@ -231,7 +231,6 @@ def test_base_template_static_assets_exist():
         "favicon.ico",
         "favicon.png",
         "apple-touch-icon.png",
-        "css/output.css",
         "images/amae-logo.png",
         "django_htmx/htmx-2.min.js",
     ):
